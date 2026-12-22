@@ -1,0 +1,105 @@
+# The answer key for "why" questions about refunds.
+# Everything here is SYNTHETIC. It drives backend/app/seed/refunds.py.
+# Agents must never read this file, and it must never be indexed for search.
+
+random_seed: 20180301
+normal_refund_rate: 0.03 # share of delivered items
+normal_reasons: # relative weights
+  changed_mind: 40
+  not_as_described: 20
+  damaged: 15
+  defective: 15
+  wrong_item: 10
+
+refund_window_days: 7
+new_refund_window_days: 30
+new_refund_window_from: 2018-03-01
+
+# When two causes affect the same item, the later one in this list wins.
+causes:
+  # Explained by a document
+  - id: refund-window-30-days
+    description: The refund window grew from 7 to 30 days.
+    delivered_from: 2018-03-01
+    delivered_to: 2018-10-31
+    effect: rise
+    refund_rate: 0.06
+    main_reason: changed_mind
+    explained_by: refund-policy-v2
+
+  - id: bedding-thin-packaging
+    description: A thinner mailer let bedding and bath items get damaged.
+    categories: [bed_bath_table]
+    delivered_from: 2017-07-01
+    delivered_to: 2017-08-31
+    effect: rise
+    refund_rate: 0.12
+    main_reason: damaged
+    explained_by: incident-2017-07-bedding-packaging
+
+  - id: sports-size-chart
+    description: A site update showed the wrong size chart for sports items.
+    categories: [sports_leisure]
+    delivered_from: 2017-11-01
+    delivered_to: 2017-11-30
+    effect: rise
+    refund_rate: 0.14
+    main_reason: not_as_described
+    explained_by: incident-2017-11-size-chart
+
+  - id: beauty-leaking-batch
+    description: A batch of health and beauty items had leaking caps.
+    categories: [health_beauty]
+    delivered_from: 2018-02-01
+    delivered_to: 2018-02-28
+    effect: rise
+    refund_rate: 0.14
+    main_reason: defective
+    explained_by: incident-2018-02-leaking-batch
+
+  - id: bahia-depot-flood
+    description: A flooded depot in Bahia damaged parcels.
+    states: [BA]
+    delivered_from: 2018-05-01
+    delivered_to: 2018-05-31
+    effect: rise
+    refund_rate: 0.22
+    main_reason: damaged
+    explained_by: incident-2018-05-bahia-depot
+
+  - id: watches-photo-rule
+    description: New listing rules for watches and gifts cut refunds.
+    categories: [watches_gifts]
+    delivered_from: 2018-06-01
+    delivered_to: 2018-10-31
+    effect: fall
+    refund_rate: 0.015
+    explained_by: seller-agreement-v2
+
+  # Not explained by any document. The right answer is "not enough evidence".
+  - id: unexplained-toys
+    description: Toy refunds rose. No document says why.
+    categories: [toys]
+    delivered_from: 2017-10-01
+    delivered_to: 2017-10-31
+    effect: rise
+    refund_rate: 0.14
+    explained_by: null
+
+  - id: unexplained-pernambuco
+    description: Refunds in Pernambuco rose. No document says why.
+    states: [PE]
+    delivered_from: 2018-01-01
+    delivered_to: 2018-01-31
+    effect: rise
+    refund_rate: 0.20
+    explained_by: null
+
+  - id: unexplained-computer-accessories
+    description: Computer accessory refunds rose. No document says why.
+    categories: [computers_accessories]
+    delivered_from: 2018-06-01
+    delivered_to: 2018-06-30
+    effect: rise
+    refund_rate: 0.18
+    explained_by: null
