@@ -15,7 +15,7 @@
 
 Each case: id, question, user role, type, expected answer, reference SQL, relevant document ids and pages, expected behaviour (answer, ask, abstain).
 
-The owner reviews every question by hand. Split 100 dev / 50 held-out. Use dev for tuning. Run held-out only at the end of a version.
+The owner reviews every question by hand. Split 100 dev / 50 held-out. Use dev for tuning. Run held-out only at the end of a version. The first 50 questions (milestone 2) are all dev questions.
 
 ## Metrics
 | Area | Metric |
