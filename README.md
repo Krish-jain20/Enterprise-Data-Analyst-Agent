@@ -4,7 +4,7 @@ An employee asks a business question in plain English. The system answers from t
 
 **Status: in development.** The simple baseline works and has been scored (milestone 3). The full agent system comes next. Progress is in [docs/PROGRESS.md](docs/PROGRESS.md).
 
-**Results:** the baseline got 20 of 44 graded answers right on the 50 dev questions. The other 6 need a judge and are not graded yet. Source: [results file](evals/results/2026-12-22T231937Z-05ab408-baseline.json). Later versions are compared with this one.
+**Results:** the baseline got 20 of 42 graded answers right on the 50 dev questions. The other 8 need a judge and are not graded yet. Source: [results file](evals/results/2026-12-22T233314Z-011863c-baseline-rescored.json). Later versions are compared with this one.
 
 ## Run it
 
@@ -28,6 +28,7 @@ The first run takes a few minutes because it downloads the images. Then open htt
 | `make seed` | Load the Olist data and create the synthetic refunds and documents |
 | `make eval` | Run every dev question and save the scores in `evals/results/`. Takes about 9 minutes, because the free tier limits calls per minute |
 | `make eval-smoke` | Run a small, fast subset of the questions |
+| `make rescore FILE=...` | Grade the answers in a results file again, with no AI calls |
 | `make down` | Stop everything and keep the data |
 | `make logs` | Follow the logs |
 | `make test` | Run the tests against real databases |

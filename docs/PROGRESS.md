@@ -4,21 +4,17 @@
 **Status:** built, waiting for the owner's review
 
 ## Latest measured results
-**Baseline**, 50 dev questions, `evals/results/2026-12-22T231937Z-05ab408-baseline.json`:
-- Correct: 20/44 (45.5%, 95% interval 31.7% to 59.9%). 6 more passed the code checks but need the judge
+**Baseline**, 50 dev questions, `evals/results/2026-12-22T233314Z-011863c-baseline-rescored.json`. These are the answers of the first run (`2026-12-22T231937Z-05ab408-baseline.json`), graded again after two checks were corrected:
+- Correct: 20/42 (47.6%, 95% interval 33.4% to 62.3%). 8 more passed the code checks but need the judge
 - Right choice between answering, asking and abstaining: 35/50. It never asked back on the 5 ambiguous questions
-- Expected documents cited: 14/22
+- Expected documents cited: 15/22
 - SQL results matching the reference: 13/28
 - Time per question: 5.7 s median, 12.9 s p95. Cost at list price: $0.07 for the run. The free tier charged nothing
 
 One run only. We do not know the run-to-run variation yet (milestone 11).
 
 ## Known problems
-Questions whose scoring looks unfair to a correct answer. Not changed: the owner decides.
-- `document-01`: the answer "they do not get the freight back" fails, because the check looks for the word "no".
-- `sql-document-09`: the answer is right but cites the incident note, which also gives the ban date. The check only accepts the packaging standard.
-
-SQL result matching also marks a correct query as wrong when it returns a fraction instead of a percentage, or a different table shape (`sql-document-09`, `sql-document-10`).
+SQL result matching marks a correct query as wrong when it returns a fraction instead of a percentage, or a different table shape (`sql-document-09`, `sql-document-10`).
 
 ## Good to know
 - `data/seed/planted_causes.yaml` is the answer key. Agents and the search index must never see it.
@@ -57,5 +53,5 @@ Built the model gateway, the read-only database user, document search and the ba
 
 Checked on a fresh `git clone` in a Linux cloud container (not yet on Windows or Mac):
 - `make eval`: all 50 questions answered with no errors. Result: `evals/results/2026-12-22T231937Z-05ab408-baseline.json`
-- `make test`: 71 passed, with a fake model and no API key
+- `make test`: 73 passed, with a fake model and no API key
 - `make lint`: passed
