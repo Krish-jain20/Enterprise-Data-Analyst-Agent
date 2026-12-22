@@ -66,7 +66,6 @@ def make_chunk(document_id: str, text: str) -> Chunk:
         region="all",
         page=2,
         text=text,
-        page_text=text,
     )
 
 

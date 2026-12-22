@@ -26,9 +26,9 @@ from app.retrieval.words import document_vectors, question_vector
 COLLECTION = "documents"
 # Gemini accepts at most 100 texts in one embedding request.
 BATCH_SIZE = 100
-# How many chunks to look at before filtering duplicates and reranking.
+# How many chunks each search returns, and how many of them are reranked.
 CANDIDATES = 30
-RERANK_PAGES = 12
+RERANK_CHUNKS = 12
 
 # The names of the vectors stored for each chunk.
 MEANING = "meaning"
@@ -50,13 +50,11 @@ class SearchOptions(BaseModel):
     hybrid: bool = False
     # Leave out replaced documents, unless the question asks about the past.
     current_only: bool = False
-    # Return whole pages, each page once, instead of chunks.
-    whole_pages: bool = False
-    # Let the chat model sort the best pages.
+    # Let the chat model sort the best chunks.
     rerank: bool = False
 
 
-class PageOrder(BaseModel):
+class PassageOrder(BaseModel):
     numbers: list[int]
 
 
@@ -118,7 +116,7 @@ class DocumentSearch:
     async def search(
         self, question: str, limit: int, options: SearchOptions
     ) -> tuple[list[Chunk], float]:
-        """Return the best chunks or pages, best first, and the cost of the search."""
+        """Return the best chunks, best first, and the cost of the search."""
         vectors, cost = await self._gateway.embed([question], "RETRIEVAL_QUERY")
         only = None
         if options.current_only and not ASKS_ABOUT_THE_PAST.search(question):
@@ -147,36 +145,24 @@ class DocumentSearch:
             )
         results = [Chunk.model_validate(point.payload) for point in found.points]
 
-        if options.whole_pages:
-            results = _whole_pages(results)
         if options.rerank:
-            results, rerank_cost = await self._rerank(question, results[:RERANK_PAGES])
+            results, rerank_cost = await self._rerank(question, results[:RERANK_CHUNKS])
             cost += rerank_cost
         return results[:limit], cost
 
-    async def _rerank(self, question: str, pages: list[Chunk]) -> tuple[list[Chunk], float]:
+    async def _rerank(self, question: str, chunks: list[Chunk]) -> tuple[list[Chunk], float]:
         listed = "\n\n".join(
-            f"Page number {number}: {page.title}, version {page.version}, page {page.page}\n"
-            f"{page.text}"
-            for number, page in enumerate(pages)
+            f"Passage number {number}: {chunk.title}, version {chunk.version}, page {chunk.page}\n"
+            f"{chunk.text}"
+            for number, chunk in enumerate(chunks)
         )
         reply = await self._gateway.generate(
-            "rerank", self._rerank_prompt, f"Question: {question}\n\n{listed}", PageOrder
+            "rerank", self._rerank_prompt, f"Question: {question}\n\n{listed}", PassageOrder
         )
         # Keep the model's order, ignore numbers that do not exist, and add what it left out.
-        wanted = [number for number in reply.output.numbers if 0 <= number < len(pages)]
-        order = dict.fromkeys([*wanted, *range(len(pages))])
-        return [pages[number] for number in order], reply.cost_usd
+        wanted = [number for number in reply.output.numbers if 0 <= number < len(chunks)]
+        order = dict.fromkeys([*wanted, *range(len(chunks))])
+        return [chunks[number] for number in order], reply.cost_usd
 
     async def close(self) -> None:
         await self._qdrant.close()
-
-
-def _whole_pages(chunks: list[Chunk]) -> list[Chunk]:
-    """Swap each chunk for its page. A page counts once, at its best position."""
-    pages: dict[tuple[str, int], Chunk] = {}
-    for chunk in chunks:
-        pages.setdefault(
-            (chunk.document_id, chunk.page), chunk.model_copy(update={"text": chunk.page_text})
-        )
-    return list(pages.values())

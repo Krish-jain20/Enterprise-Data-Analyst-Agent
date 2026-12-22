@@ -30,21 +30,17 @@ STEPS = {
     "+ titles": SearchOptions(titles=True),
     "+ hybrid": SearchOptions(titles=True, hybrid=True),
     "+ current only": SearchOptions(titles=True, hybrid=True, current_only=True),
-    "+ whole pages": SearchOptions(titles=True, hybrid=True, current_only=True, whole_pages=True),
-    "+ rerank": SearchOptions(
-        titles=True, hybrid=True, current_only=True, whole_pages=True, rerank=True
-    ),
+    "+ rerank": SearchOptions(titles=True, hybrid=True, current_only=True, rerank=True),
 }
 
 # Everything except reranking, then the same with one part removed. A part that can be
 # removed without a loss is not worth keeping.
-ALL_BUT_RERANK = STEPS["+ whole pages"]
+ALL_BUT_RERANK = STEPS["+ current only"]
 WITHOUT_ONE = {
     "all but rerank": ALL_BUT_RERANK,
     "- titles": ALL_BUT_RERANK.model_copy(update={"titles": False}),
     "- hybrid": ALL_BUT_RERANK.model_copy(update={"hybrid": False}),
     "- current only": ALL_BUT_RERANK.model_copy(update={"current_only": False}),
-    "- whole pages": ALL_BUT_RERANK.model_copy(update={"whole_pages": False}),
 }
 
 

@@ -21,8 +21,6 @@ class Chunk(BaseModel):
     region: str
     page: int
     text: str
-    # The whole page that the text was cut from.
-    page_text: str
 
 
 def read_chunks(folder: Path) -> list[Chunk]:
@@ -31,7 +29,6 @@ def read_chunks(folder: Path) -> list[Chunk]:
     for document in json.loads((folder / "index.json").read_text()):
         reader = PdfReader(folder / f"{document['id']}.pdf")
         for page_number, page in enumerate(reader.pages, start=1):
-            page_text = page.extract_text()
             chunks += [
                 Chunk(
                     document_id=document["id"],
@@ -41,9 +38,8 @@ def read_chunks(folder: Path) -> list[Chunk]:
                     region=document["region"],
                     page=page_number,
                     text=text,
-                    page_text=page_text,
                 )
-                for text in split_text(page_text)
+                for text in split_text(page.extract_text())
             ]
     return chunks
 

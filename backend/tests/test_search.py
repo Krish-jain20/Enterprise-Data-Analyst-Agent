@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from app.agents.models import DocumentPage
 from app.gateway.gateway import EMBEDDING_SIZE, Gateway, Reply
 from app.retrieval.chunks import Chunk
-from app.retrieval.search import DocumentSearch, PageOrder, SearchOptions
+from app.retrieval.search import DocumentSearch, PassageOrder, SearchOptions
 from app.retrieval.words import split_words
 from app.settings import Settings
 from evals.runners.retrieval import judge_search, summarise
@@ -26,7 +26,7 @@ class FakeGateway(Gateway):
     async def generate[Output: BaseModel](
         self, purpose: str, instructions: str, message: str, output_type: type[Output]
     ) -> Reply[Output]:
-        output: Any = PageOrder(numbers=self.order)
+        output: Any = PassageOrder(numbers=self.order)
         return Reply(output=output, cost_usd=0.5, cached=False)
 
     async def embed(
@@ -46,7 +46,6 @@ def make_chunk(document_id: str, text: str, **changes: Any) -> Chunk:
         region="all",
         page=1,
         text=text,
-        page_text=text,
     )
     return chunk.model_copy(update=changes)
 
@@ -105,18 +104,6 @@ def test_replaced_documents_only_appear_for_questions_about_the_past(
     for hybrid in (False, True):
         found = search(chunks, question, SearchOptions(current_only=True, hybrid=hybrid))
         assert {chunk.document_id for chunk in found} == expected
-
-
-def test_whole_pages_replace_chunks_and_appear_once() -> None:
-    page = "Refund part one. Refund part two."
-    chunks = [
-        make_chunk("policy", "Refund part one.", page_text=page),
-        make_chunk("policy", "Refund part two.", page_text=page),
-    ]
-
-    found = search(chunks, "refund", SearchOptions(whole_pages=True))
-
-    assert [chunk.text for chunk in found] == [page]
 
 
 def test_reranking_uses_the_models_order_and_survives_bad_numbers() -> None:

@@ -29,9 +29,8 @@ CASE_TIMEOUT_SECONDS = 180
 # The systems we can score. They use the same prompts and differ only in search.
 SYSTEMS = {
     "baseline": SearchOptions(),
-    "better-search": SearchOptions(
-        titles=True, hybrid=True, current_only=True, whole_pages=True, rerank=True
-    ),
+    "better-search": SearchOptions(titles=True, hybrid=True, current_only=True),
+    "better-search-rerank": SearchOptions(titles=True, hybrid=True, current_only=True, rerank=True),
 }
 
 
