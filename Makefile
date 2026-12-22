@@ -44,7 +44,7 @@ eval-smoke: .env ## Run a small, fast subset of the questions
 	$(EVAL) run --system $(SYSTEM) --smoke
 
 eval-retrieval: .env ## Measure document search alone, one improvement at a time
-	$(EVAL) retrieval
+	$(EVAL) retrieval $(ARGS)
 
 rescore: .env ## Grade saved answers again, with no AI calls: make rescore FILE=<results file name>
 	$(EVAL) run --rescore $(FILE)
