@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** 0
+**Current milestone:** 1
 **Status:** built, waiting for the owner's review
 
 ## Latest measured results
@@ -8,6 +8,10 @@ None yet.
 
 ## Known problems
 None yet.
+
+## Good to know
+- `data/seed/planted_causes.yaml` is the answer key. Agents and the search index must never see it.
+- The Bahia flood and the Pernambuco rise only affect the north region, so they suit the access-control demo.
 
 ## Decide before milestone 3
 - Which LLM, embedding and reranking models to use
@@ -24,3 +28,11 @@ Checked on a fresh `git clone` in a Linux cloud container (not yet on Windows or
 - `make test`: 6 passed
 - `make lint`: ruff, mypy, eslint and tsc passed
 - With Redis stopped, `/health` returned 503 and named Redis as down. It recovered when Redis restarted
+
+### 2026-12-22, milestone 1
+`make seed` loads the 9 Olist files, creates the synthetic refunds with 9 planted changes, and writes the synthetic PDFs. Proof: `data/DATA_REPORT.md`.
+
+Checked on a fresh `git clone` in a Linux cloud container (not yet on Windows or Mac):
+- `make seed`: every row loaded and all 9 planted changes visible. A second run gave identical refunds, PDFs and report
+- `make test`: 17 passed
+- `make lint`: passed

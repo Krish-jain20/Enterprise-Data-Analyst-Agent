@@ -2,7 +2,7 @@
 
 An employee asks a business question in plain English. The system answers from the company's SQL database and documents, and shows proof for every claim. If the evidence is weak, it asks a clarifying question or says "not enough evidence".
 
-**Status: in development.** The project skeleton runs (milestone 0). There is no AI in it yet. Progress is in [docs/PROGRESS.md](docs/PROGRESS.md).
+**Status: in development.** The project runs and has its data (milestone 1). There is no AI in it yet. Progress is in [docs/PROGRESS.md](docs/PROGRESS.md).
 
 **Results:** Not measured yet.
 
@@ -25,14 +25,26 @@ The first run takes a few minutes because it downloads the images. Then open htt
 | Command | What it does |
 |---|---|
 | `make up` | Start everything and wait until it is healthy |
+| `make seed` | Load the Olist data and create the synthetic refunds and documents |
 | `make down` | Stop everything and keep the data |
 | `make logs` | Follow the logs |
-| `make test` | Run the backend tests against real databases |
+| `make test` | Run the tests against real databases |
 | `make lint` | Check style and types with ruff, mypy, eslint and tsc |
 
-`make seed`, `make eval`, `make eval-smoke` and `make redteam` stop with an error that names the milestone that will build them.
+`make eval`, `make eval-smoke` and `make redteam` stop with an error that names the milestone that will build them.
 
 **If a port is already in use**, change `BACKEND_PORT` or `FRONTEND_PORT` in `.env` and run `make up` again.
+
+## Data
+
+1. Download the [Olist dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) from Kaggle (free account).
+2. Unzip the 9 CSV files into `data/raw/`. Git ignores this folder.
+3. Run `make seed`. You can run it again at any time: it rebuilds the same data.
+
+- **Real:** Olist's anonymised orders from 2016 to 2018. The dataset is by Olist, and its licence is on the Kaggle page.
+- **Synthetic:** the `refunds` table and every PDF in `data/documents/`. They describe a fictional company, Verde Market, and are not about Olist.
+
+[data/DATA_REPORT.md](data/DATA_REPORT.md) lists the row counts, known quirks and proof that each planted change shows in the data.
 
 ## What runs
 
@@ -40,7 +52,7 @@ The first run takes a few minutes because it downloads the images. Then open htt
 |---|---|
 | Frontend (Next.js) | The web page |
 | Backend (FastAPI) | The API. `GET /health` reports whether each database is reachable |
-| PostgreSQL | Orders and refunds, from milestone 1 |
+| PostgreSQL | Orders and refunds |
 | Qdrant | Document search, from milestone 3 |
 | Redis | Not used yet. Planned for caching and rate limits |
 

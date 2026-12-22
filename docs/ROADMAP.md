@@ -8,7 +8,7 @@ One milestone at a time. A milestone is done only when its proof exists.
 | 0 | Repo, Docker Compose, Makefile, CI running lint and tests | `make up` and `make test` pass on a clean clone |
 | 1 | Olist load, synthetic refunds and documents, planted causes | Row counts and a data report |
 | 2 | First 50 questions and the eval runner | Runner works and saves a results file |
-| 3 | Thin LLM gateway (one provider, timeout, cost log, response cache) and the read-only database role. Then the **baseline:** one LLM call with simple vector search and basic SQL | Baseline scores saved. Never overwrite this file. The baseline stays runnable |
+| 3 | Index the documents in `make seed`. Thin LLM gateway (one provider, timeout, cost log, response cache) and the read-only database role. Then the **baseline:** one LLM call with simple vector search and basic SQL | Baseline scores saved. Never overwrite this file. The baseline stays runnable |
 | 4 | Hybrid search, reranking, metadata filters, parent-child chunks | Recall@5, precision@5, MRR for each step, with added latency |
 | 5 | LangGraph planner, structured outputs, step limits, SQL self-correction | Invalid outputs caught; failed queries recovered |
 | 6 | Python sandbox, query rewriting, question splitting | Multi-part score; sandbox escape tests blocked |

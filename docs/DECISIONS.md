@@ -43,3 +43,28 @@ Record choices and things that did not work. This is interview material.
 ## 2026-12-22, Score the baseline again when the test set grows
 - Problem: the baseline is scored on 50 questions, but the set grows to 150, so the scores could not be compared.
 - Choice and why: keep the baseline runnable, score it again in milestone 9 and save a new file. The first 50 questions are all dev questions, so the held-out set stays unseen.
+
+## 2026-12-22, Region means the customer's state
+- Problem: the brief has a north and a south analyst but does not say whose region counts.
+- Options: the customer's state or the seller's state.
+- Choice and why: the customer's. Few sellers are in the north, so the north analyst would have almost no data. North is Brazil's North, Northeast and Central-West.
+- Measured effect: order counts per region are in `data/DATA_REPORT.md`.
+- What would change our mind: questions that are mostly about sellers.
+
+## 2026-12-22, Refunds are for single items
+- Problem: Olist has no refunds, so we choose their shape.
+- Options: one refund per order, or one per item.
+- Choice and why: one per item, so a refund belongs to exactly one product category. Totals per order then need care, which is a realistic SQL challenge.
+- What would change our mind: nothing planned.
+
+## 2026-12-22, Seeding fails if a planted change is not visible
+- Problem: a planted cause that random noise hides would give the test set a wrong expected answer.
+- Choice and why: `make seed` compares the refund rate before and during each change with a two-proportion z-test, and stops if a change is not clear. Everything runs in one transaction, so a failed run keeps the old data.
+- Measured effect: `data/DATA_REPORT.md`.
+
+## 2026-12-22, Commit the PDFs, not the Olist files
+- Problem: reviewers and CI need documents, but we should not republish Olist's data.
+- Choice and why: the PDFs are small, synthetic and come out identical on every run, so they are committed. The CSVs stay in `data/raw/`, which Git ignores. Tests use a small made-up copy.
+
+## 2026-12-22, Two new libraries, approved by the owner
+- `fpdf2` creates the PDFs and `PyYAML` reads the planted causes.
