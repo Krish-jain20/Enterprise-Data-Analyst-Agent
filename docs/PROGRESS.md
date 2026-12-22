@@ -4,7 +4,7 @@
 **Status:** built, waiting for the owner's review
 
 ## Latest measured results
-None yet. The only results file is a dummy run that proves the scoring tool works.
+None yet. The results files so far are dummy runs that prove the scoring tool works. The one marked "dirty" ran before the code was committed.
 
 ## Known problems
 None yet.
