@@ -5,18 +5,20 @@ import json
 import os
 from collections import Counter
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
 import psycopg
 import pytest
 
+from app.agents.models import Answer, DocumentPage, Role
 from app.settings import Settings
 from app.sql.connection import connect
-from evals.runners.cases import Answer, Case, DocumentPage, Role, read_cases
+from evals.runners.cases import Case, read_cases
 from evals.runners.grade import grade, has_fact, rows_match, run_query
 from evals.runners.metrics import compute_metrics, wilson_interval
-from evals.runners.run import DATASET, check_references, run_cases
+from evals.runners.run import DATASET, RunResult, check_references, rescore, run_cases
 from tests.test_seed import pdf_text
 
 DOCUMENTS = Path(os.environ["DATA_DIR"]) / "documents"
@@ -81,7 +83,8 @@ def test_the_test_set_has_the_planned_mix() -> None:
 
 def test_every_expected_document_page_exists() -> None:
     for case in read_cases(DATASET):
-        for document in case.documents:
+        pages = [d for item in case.documents for d in (item if isinstance(item, list) else [item])]
+        for document in pages:
             text = pdf_text((DOCUMENTS / f"{document.id}.pdf").read_bytes())
             assert f"(Page {document.page})" in text, case.id
 
@@ -92,7 +95,7 @@ def test_every_expected_answer_passes_its_own_checks(db: psycopg.Connection) -> 
         answer = Answer(
             behaviour=case.expected_behaviour,
             text=case.expected_answer,
-            citations=case.documents,
+            citations=[d[0] if isinstance(d, list) else d for d in case.documents],
             cost_usd=0,
         )
         assert grade(case, answer, db).verdict != "fail", case.id
@@ -124,6 +127,14 @@ def test_a_correct_answer_passes(db: psycopg.Connection) -> None:
 )
 def test_a_wrong_answer_fails(db: psycopg.Connection, mistake: dict[str, object]) -> None:
     assert grade(make_case(), make_answer(**mistake), db).verdict == "fail"
+
+
+def test_any_page_that_proves_the_same_thing_is_accepted(db: psycopg.Connection) -> None:
+    other = DocumentPage(id="customer-faq", page=1)
+    case = make_case(documents=[[POLICY, other]])
+
+    assert grade(case, make_answer(citations=[other]), db).documents is True
+    assert grade(case, make_answer(citations=[]), db).documents is False
 
 
 def test_free_text_is_never_passed_by_code_alone(db: psycopg.Connection) -> None:
@@ -193,6 +204,31 @@ def test_a_crash_counts_as_a_failure_and_the_run_continues(db: psycopg.Connectio
     ]
 
 
+def test_rescoring_uses_the_new_question_and_the_old_answer(db: psycopg.Connection) -> None:
+    async def system(question: str, role: Role) -> Answer:
+        return make_answer()
+
+    strict = make_case(expected_facts=[["thirty days"]])
+    results = asyncio.run(run_cases([strict], system, db))
+    old = RunResult(
+        config="test",
+        is_dummy=False,
+        models=["model"],
+        started_at=datetime.now(UTC),
+        git_sha="abc",
+        dataset="test",
+        dataset_sha256="abc",
+        metrics=compute_metrics(results),
+        cases=results,
+    )
+
+    new = rescore(old, [make_case(expected_facts=[["thirty days", "30 days"]])], db)
+
+    assert old.cases[0].grade.verdict == "fail"
+    assert new[0].grade.verdict == "pass"
+    assert (new[0].answer, new[0].seconds) == (results[0].answer, results[0].seconds)
+
+
 def test_metrics_count_correctly(db: psycopg.Connection) -> None:
     async def system(question: str, role: Role) -> Answer:
         return make_answer(**json.loads(question))
@@ -215,6 +251,16 @@ def test_metrics_count_correctly(db: psycopg.Connection) -> None:
     assert (metrics.clarification_precision.count, metrics.clarification_recall.count) == (1, 1)
     assert (metrics.sql_execution.count, metrics.sql_execution.total) == (2, 2)
     assert metrics.total_cost_usd == 2.5
+    assert metrics.seconds_p50 is not None
+
+
+def test_cached_runs_do_not_report_timing(db: psycopg.Connection) -> None:
+    async def system(question: str, role: Role) -> Answer:
+        return make_answer(cached_calls=1)
+
+    metrics = compute_metrics(asyncio.run(run_cases([make_case()], system, db)))
+
+    assert (metrics.cached_calls, metrics.seconds_p50, metrics.seconds_p95) == (1, None, None)
 
 
 def test_wilson_interval_matches_a_published_example() -> None:

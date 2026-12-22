@@ -2,7 +2,7 @@
 
 RUN_TOOL = docker compose run --rm --build
 
-.PHONY: help up down logs test lint seed eval eval-smoke redteam
+.PHONY: help up down logs test lint seed eval eval-smoke rescore redteam
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "make %-12s %s\n", $$1, $$2}'
@@ -36,11 +36,14 @@ seed: .env ## Load the Olist data and create the synthetic refunds and documents
 # The results file records the exact code version. "-dirty" means uncommitted changes.
 EVAL = GIT_SHA=$$(git describe --always --dirty --exclude '*') $(RUN_TOOL) --user "$$(id -u):$$(id -g)" eval
 
-eval: .env ## Run every dev question and save the scores in evals/results/
+eval: .env ## Run every dev question and save the scores (about 9 minutes, uses your AI key)
 	$(EVAL)
 
 eval-smoke: .env ## Run a small, fast subset of the questions
 	$(EVAL) --smoke
+
+rescore: .env ## Grade saved answers again, with no AI calls: make rescore FILE=<results file name>
+	$(EVAL) --rescore $(FILE)
 
 # This stops with an error on purpose, so nobody mistakes it for a passing run.
 

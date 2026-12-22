@@ -1,12 +1,17 @@
-"""Seeds everything in one transaction. Run with: python -m app.seed.run"""
+"""Seeds the database in one transaction, then the search index. Run: python -m app.seed.run"""
 
+import asyncio
 import os
 import sys
 from pathlib import Path
 
+from app.gateway.gateway import Gateway, GatewayError, has_api_key
+from app.retrieval.chunks import read_chunks
+from app.retrieval.search import DocumentSearch
 from app.seed.causes import read_rules
 from app.seed.documents import read_documents, save_documents
 from app.seed.load import SeedError, create_tables, load_olist
+from app.seed.readonly_role import create_readonly_role
 from app.seed.refunds import (
     CauseCheck,
     check_causes,
@@ -39,6 +44,8 @@ def seed(settings: Settings, data_dir: Path) -> list[CauseCheck]:
         if hidden:
             raise SeedError(f"These planted causes do not show in the data: {', '.join(hidden)}.")
 
+        create_readonly_role(connection, settings)
+
         print("Creating synthetic documents...")
         documents += write_reviews(connection, rules.causes, documents)
         save_documents(documents, data_dir / "documents")
@@ -50,8 +57,31 @@ def seed(settings: Settings, data_dir: Path) -> list[CauseCheck]:
     return checks
 
 
-if __name__ == "__main__":
+async def index_documents(settings: Settings, folder: Path) -> int:
+    """Put every PDF page into the search index. Returns the number of chunks."""
+    chunks = read_chunks(folder)
+    gateway = Gateway(settings.redis_url)
+    search = DocumentSearch(settings.qdrant_url, gateway)
     try:
-        seed(Settings.from_env(), Path(os.environ["DATA_DIR"]))
-    except SeedError as error:
+        await search.rebuild(chunks)
+    finally:
+        await search.close()
+        await gateway.close()
+    return len(chunks)
+
+
+def main() -> None:
+    settings, data_dir = Settings.from_env(), Path(os.environ["DATA_DIR"])
+    try:
+        seed(settings, data_dir)
+        if not has_api_key():
+            print("SKIPPED document search: GEMINI_API_KEY is not set in .env. See the README.")
+            return
+        count = asyncio.run(index_documents(settings, data_dir / "documents"))
+        print(f"Indexed {count} document chunks for search.")
+    except (SeedError, GatewayError) as error:
         sys.exit(f"Seeding stopped: {error}")
+
+
+if __name__ == "__main__":
+    main()

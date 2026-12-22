@@ -1,21 +1,24 @@
 # Progress
 
-**Current milestone:** 2
+**Current milestone:** 3
 **Status:** built, waiting for the owner's review
 
 ## Latest measured results
-None yet. The results files so far are dummy runs that prove the scoring tool works. The one marked "dirty" ran before the code was committed.
+**Baseline**, 50 dev questions, `evals/results/2026-12-22T233314Z-011863c-baseline-rescored.json`. These are the answers of the first run (`2026-12-22T231937Z-05ab408-baseline.json`), graded again after two checks were corrected:
+- Correct: 20/42 (47.6%, 95% interval 33.4% to 62.3%). 8 more passed the code checks but need the judge
+- Right choice between answering, asking and abstaining: 35/50. It never asked back on the 5 ambiguous questions
+- Expected documents cited: 15/22
+- SQL results matching the reference: 13/28
+- Time per question: 5.7 s median, 12.9 s p95. Cost at list price: $0.07 for the run. The free tier charged nothing
+
+One run only. We do not know the run-to-run variation yet (milestone 11).
 
 ## Known problems
-None yet.
+SQL result matching marks a correct query as wrong when it returns a fraction instead of a percentage, or a different table shape (`sql-document-09`, `sql-document-10`).
 
 ## Good to know
 - `data/seed/planted_causes.yaml` is the answer key. Agents and the search index must never see it.
 - The Bahia flood and the Pernambuco rise only affect the north region, so they suit the access-control demo.
-
-## Decide before milestone 3
-- Which LLM, embedding and reranking models to use
-- A budget for model calls. A full run is 100 questions, 5 times each, with several calls per question
 
 ## Session log
 <!-- date, milestone, what changed, proof -->
@@ -43,4 +46,12 @@ Wrote the first 50 test questions (all dev) and the scoring tool behind `make ev
 Checked on a fresh `git clone` in a Linux cloud container (not yet on Windows or Mac):
 - `make eval`: ran all 50 questions against a dummy that always abstains, and saved a results file. The dummy passed only the 5 no-answer questions, as it should
 - `make test`: 45 passed
+- `make lint`: passed
+
+### 2026-12-22, milestone 3
+Built the model gateway, the read-only database user, document search and the baseline, then scored it on the 50 dev questions.
+
+Checked on a fresh `git clone` in a Linux cloud container (not yet on Windows or Mac):
+- `make eval`: all 50 questions answered with no errors. Result: `evals/results/2026-12-22T231937Z-05ab408-baseline.json`
+- `make test`: 73 passed, with a fake model and no API key
 - `make lint`: passed

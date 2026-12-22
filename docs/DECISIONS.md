@@ -86,3 +86,31 @@ Record choices and things that did not work. This is interview material.
 ## 2026-12-22, Some questions depend on who asks
 - Problem: access control needs measuring, not only testing.
 - Choice and why: "Why did refunds in Bahia rise in May 2018?" appears twice. The north analyst should get the answer, and the south analyst should get "not enough evidence".
+
+## 2026-12-22, Models: Gemini 3.5 Flash-Lite and gemini-embedding-001
+- Problem: a full run needs about 100 chat calls, and we want to pay nothing.
+- Options: larger Gemini models have a much lower free daily limit; Groq's free limits are low too.
+- Choice and why: `gemini-3.5-flash-lite` for answers and `gemini-embedding-001` for search, both on the free tier.
+- What would change our mind: a stronger model that fits the budget. It must then be compared on the same questions.
+
+## 2026-12-22, The baseline makes two model calls, not one
+- Problem: the brief says one call, but the model must see the query result before it can answer.
+- Choice and why: one call writes the SQL and one writes the answer. The owner approved this.
+
+## 2026-12-22, Never improve the baseline
+- Problem: later versions are compared with it.
+- Choice and why: its prompts and settings stay as they are, even where we can see how to do better. Improvements go into new versions.
+
+## 2026-12-22, AI-written SQL runs as a user that can only read
+- Problem: a model can write harmful SQL, by mistake or because of a prompt injection.
+- Choice and why: `analyst_readonly` has SELECT permission on the tables and nothing else, a 10-second limit and a row limit. Grading uses the same user. Tests try to delete, create, read server files and run programs, and all fail.
+- What would change our mind: nothing. Milestone 14 adds region limits and an SQL allow-list on top.
+
+## 2026-12-22, Simple retries in the gateway now, not in milestone 12
+- Problem: in the first smoke run, 2 of 10 questions failed because the provider was overloaded, which would make the system look worse than it is.
+- Choice and why: wait 2, 8 and 20 seconds and try again, only for temporary errors. Health tracking and a fallback model stay in milestone 12.
+- Measured effect: `evals/results/2026-12-22T231628Z-10e7cdd-dirty-baseline-smoke.json` is the run before retries.
+
+## 2026-12-22, Cached replies do not count as fast or free
+- Problem: a cache would make speed and cost look better than they are.
+- Choice and why: `make eval` ignores saved chat replies. If a run does use them, it reports the number of cached calls, the original cost and no timing.

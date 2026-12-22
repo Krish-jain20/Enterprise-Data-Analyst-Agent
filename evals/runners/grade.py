@@ -7,7 +7,8 @@ from typing import Any, Literal
 import psycopg
 from pydantic import BaseModel
 
-from evals.runners.cases import Answer, Case, Value
+from app.agents.models import Answer, DocumentPage
+from evals.runners.cases import Case, Value
 
 SQL_TIMEOUT = "10s"
 MAX_ROWS = 1000
@@ -34,7 +35,7 @@ def grade(case: Case, answer: Answer, connection: psycopg.Connection) -> Grade:
         if case.expected_facts:
             facts = all(has_fact(answer.text, fact) for fact in case.expected_facts)
         if case.documents:
-            documents = set(case.documents) <= set(answer.citations)
+            documents = all(is_cited(answer, document) for document in case.documents)
         if case.expected_rows is not None:
             sql = answer.sql is not None and _gives_rows(connection, answer.sql, case.expected_rows)
 
@@ -46,6 +47,11 @@ def grade(case: Case, answer: Answer, connection: psycopg.Connection) -> Grade:
     else:
         verdict = "pass"
     return Grade(behaviour=behaviour, facts=facts, documents=documents, sql=sql, verdict=verdict)
+
+
+def is_cited(answer: Answer, document: DocumentPage | list[DocumentPage]) -> bool:
+    options = document if isinstance(document, list) else [document]
+    return any(option in answer.citations for option in options)
 
 
 def has_fact(text: str, fact: int | float | list[str]) -> bool:

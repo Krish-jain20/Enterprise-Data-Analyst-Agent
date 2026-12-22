@@ -1,4 +1,4 @@
-"""The shape of a test question and of an answer."""
+"""The shape of a test question."""
 
 from collections.abc import Awaitable, Callable
 from pathlib import Path
@@ -6,16 +6,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-Behaviour = Literal["answer", "ask", "abstain"]
-Role = Literal["admin", "analyst_north", "analyst_south"]
+from app.agents.models import Answer, Behaviour, DocumentPage, Role
+
 Value = int | float | str | None
-
-
-class DocumentPage(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    id: str
-    page: int
 
 
 class Case(BaseModel):
@@ -44,17 +37,8 @@ class Case(BaseModel):
     needs_judge: bool
     reference_sql: str | None
     expected_rows: list[list[Value]] | None
-    documents: list[DocumentPage]
-
-
-class Answer(BaseModel):
-    """What the system under test returns for one question."""
-
-    behaviour: Behaviour
-    text: str
-    sql: str | None = None
-    citations: list[DocumentPage] = []
-    cost_usd: float
+    # Every document must be cited. A list holds pages that prove the same thing.
+    documents: list[DocumentPage | list[DocumentPage]]
 
 
 # A system under test takes the question and the user's role.
