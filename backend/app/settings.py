@@ -11,6 +11,8 @@ class Settings(BaseModel):
     postgres_port: int
     postgres_user: str
     postgres_password: SecretStr
+    # For analyst_readonly, the user that runs SQL written by a model.
+    postgres_readonly_password: SecretStr
     postgres_db: str
     qdrant_url: str
     redis_url: str

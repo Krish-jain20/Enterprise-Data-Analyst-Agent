@@ -36,7 +36,7 @@ seed: .env ## Load the Olist data and create the synthetic refunds and documents
 # The results file records the exact code version. "-dirty" means uncommitted changes.
 EVAL = GIT_SHA=$$(git describe --always --dirty --exclude '*') $(RUN_TOOL) --user "$$(id -u):$$(id -g)" eval
 
-eval: .env ## Run every dev question and save the scores in evals/results/
+eval: .env ## Run every dev question and save the scores (about 9 minutes, uses your AI key)
 	$(EVAL)
 
 eval-smoke: .env ## Run a small, fast subset of the questions

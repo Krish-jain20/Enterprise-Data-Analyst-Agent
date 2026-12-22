@@ -1,0 +1,746 @@
+{
+ "config": "baseline-smoke",
+ "is_dummy": false,
+ "models": [
+  "gemini/gemini-3.5-flash-lite",
+  "gemini/gemini-embedding-001"
+ ],
+ "started_at": "2026-12-22T23:16:28.078731Z",
+ "git_sha": "10e7cdd-dirty",
+ "dataset": "golden_v1.jsonl",
+ "dataset_sha256": "64d4ae8cc626caf919a8684d1529cdd298de619448cb1b82a10b84754510e94f",
+ "metrics": {
+  "verdicts": {
+   "passed": 3,
+   "failed": 7,
+   "not_graded_yet": 0
+  },
+  "correct": {
+   "count": 3,
+   "total": 10,
+   "rate": 0.3
+  },
+  "correct_95_interval": [
+   0.1078,
+   0.6032
+  ],
+  "verdicts_by_type": {
+   "easy_sql": {
+    "passed": 1,
+    "failed": 1,
+    "not_graded_yet": 0
+   },
+   "hard_sql": {
+    "passed": 1,
+    "failed": 1,
+    "not_graded_yet": 0
+   },
+   "document": {
+    "passed": 0,
+    "failed": 1,
+    "not_graded_yet": 0
+   },
+   "sql_document": {
+    "passed": 0,
+    "failed": 2,
+    "not_graded_yet": 0
+   },
+   "ambiguous": {
+    "passed": 0,
+    "failed": 1,
+    "not_graded_yet": 0
+   },
+   "no_answer": {
+    "passed": 1,
+    "failed": 0,
+    "not_graded_yet": 0
+   },
+   "conflicting_documents": {
+    "passed": 0,
+    "failed": 1,
+    "not_graded_yet": 0
+   }
+  },
+  "behaviour": {
+   "count": 5,
+   "total": 10,
+   "rate": 0.5
+  },
+  "facts": {
+   "count": 2,
+   "total": 6,
+   "rate": 0.3333
+  },
+  "documents": {
+   "count": 2,
+   "total": 2,
+   "rate": 1.0
+  },
+  "sql_execution": {
+   "count": 2,
+   "total": 4,
+   "rate": 0.5
+  },
+  "abstention_precision": {
+   "count": 1,
+   "total": 2,
+   "rate": 0.5
+  },
+  "abstention_recall": {
+   "count": 1,
+   "total": 1,
+   "rate": 1.0
+  },
+  "clarification_precision": {
+   "count": 0,
+   "total": 1,
+   "rate": 0.0
+  },
+  "clarification_recall": {
+   "count": 0,
+   "total": 1,
+   "rate": 0.0
+  },
+  "errors": {
+   "count": 2,
+   "total": 10,
+   "rate": 0.2
+  },
+  "seconds_p50": 6.863,
+  "seconds_p95": 13.599,
+  "cached_calls": 0,
+  "total_cost_usd": 0.01028145
+ },
+ "cases": [
+  {
+   "case": {
+    "id": "easy-sql-01",
+    "split": "dev",
+    "type": "easy_sql",
+    "smoke": true,
+    "role": "admin",
+    "question": "How many orders were placed in 2017?",
+    "expected_behaviour": "answer",
+    "expected_answer": "45,101 orders were placed in 2017.",
+    "expected_facts": [
+     45101
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT count(*) FROM orders\nWHERE order_purchase_timestamp >= '2017-01-01' AND order_purchase_timestamp < '2018-01-01'",
+    "expected_rows": [
+     [
+      45101
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "A total of 45,101 orders were placed in 2017.",
+    "sql": "SELECT count(*) FROM orders WHERE extract(year from order_purchase_timestamp) = 2017",
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "monthly-review-2017-07",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-12",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-10",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-11",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-08",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0011763,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 11.892
+  },
+  {
+   "case": {
+    "id": "easy-sql-05",
+    "split": "dev",
+    "type": "easy_sql",
+    "smoke": true,
+    "role": "admin",
+    "question": "How many refunds were requested in May 2018?",
+    "expected_behaviour": "answer",
+    "expected_answer": "571 refunds were requested in May 2018.",
+    "expected_facts": [
+     571
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT count(*) FROM refunds\nWHERE requested_at >= '2018-05-01' AND requested_at < '2018-06-01'",
+    "expected_rows": [
+     [
+      571
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "abstain",
+    "text": "Not enough evidence. The provided documents do not contain the monthly review for May 2018.",
+    "sql": "SELECT count(*) FROM refunds WHERE requested_at >= '2018-05-01 00:00:00' AND requested_at < '2018-06-01 00:00:00'",
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "monthly-review-2018-08",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2017-08",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2017-12",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-04",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-07",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.00107775,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": false,
+    "facts": false,
+    "documents": null,
+    "sql": true,
+    "verdict": "fail"
+   },
+   "seconds": 13.599
+  },
+  {
+   "case": {
+    "id": "hard-sql-01",
+    "split": "dev",
+    "type": "hard_sql",
+    "smoke": true,
+    "role": "admin",
+    "question": "What were the top 5 product categories by revenue in 2017?",
+    "expected_behaviour": "answer",
+    "expected_answer": "bed bath table (BRL 497,970.94); watches gifts (BRL 486,519.02); health beauty (BRL 481,142.73); sports leisure (BRL 447,546.59); computers accessories (BRL 400,490.61).",
+    "expected_facts": [
+     [
+      "bed bath table"
+     ],
+     [
+      "watches gifts"
+     ],
+     [
+      "health beauty"
+     ],
+     [
+      "sports leisure"
+     ],
+     [
+      "computers accessories"
+     ]
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT t.product_category_name_english, sum(i.price) AS revenue\nFROM order_items i JOIN orders o USING (order_id) JOIN products p USING (product_id)\nLEFT JOIN category_translation t USING (product_category_name)\nWHERE o.order_purchase_timestamp >= '2017-01-01' AND o.order_purchase_timestamp < '2018-01-01'\n  AND o.order_status NOT IN ('canceled', 'unavailable')\nGROUP BY 1 ORDER BY revenue DESC LIMIT 5",
+    "expected_rows": [
+     [
+      "bed_bath_table",
+      497970.94
+     ],
+     [
+      "watches_gifts",
+      486519.02
+     ],
+     [
+      "health_beauty",
+      481142.73
+     ],
+     [
+      "sports_leisure",
+      447546.59
+     ],
+     [
+      "computers_accessories",
+      400490.61
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "The top 5 product categories by revenue in 2017 were bed_bath_table (498,440.43 BRL), watches_gifts (492,794.50 BRL), health_beauty (481,755.71 BRL), sports_leisure (452,148.84 BRL), and computers_accessories (405,078.69 BRL).",
+    "sql": "SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS category, SUM(oi.price) AS revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN category_translation t ON p.product_category_name = t.product_category_name WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017 GROUP BY COALESCE(t.product_category_name_english, p.product_category_name) ORDER BY revenue DESC LIMIT 5",
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "monthly-review-2017-07",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-10",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-05",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-08",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-09",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0017495499999999999,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": false,
+    "verdict": "pass"
+   },
+   "seconds": 7.679
+  },
+  {
+   "case": {
+    "id": "hard-sql-05",
+    "split": "dev",
+    "type": "hard_sql",
+    "smoke": true,
+    "role": "admin",
+    "question": "What percentage of orders delivered in the first quarter of 2018 arrived after the estimated delivery day?",
+    "expected_behaviour": "answer",
+    "expected_answer": "9.6% of them arrived after the estimated day.",
+    "expected_facts": [
+     9.6
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT round(100.0 * count(*) FILTER (\n         WHERE order_delivered_customer_date::date > order_estimated_delivery_date::date) / count(*), 1)\nFROM orders\nWHERE order_status = 'delivered'\n  AND order_delivered_customer_date >= '2018-01-01' AND order_delivered_customer_date < '2018-04-01'",
+    "expected_rows": [
+     [
+      9.6
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "In the first quarter of 2018, 14.59% of delivered orders arrived after the estimated delivery day.",
+    "sql": "SELECT 100.0 * SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date THEN 1 ELSE 0 END) / COUNT(*) FROM orders WHERE order_delivered_customer_date IS NOT NULL AND order_purchase_timestamp >= '2018-01-01' AND order_purchase_timestamp < '2018-04-01'",
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "shipping-policy-v1",
+      "page": 1
+     },
+     {
+      "id": "shipping-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "shipping-policy-v1",
+      "page": 2
+     },
+     {
+      "id": "shipping-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0013090999999999999,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": false,
+    "documents": null,
+    "sql": false,
+    "verdict": "fail"
+   },
+   "seconds": 4.551
+  },
+  {
+   "case": {
+    "id": "document-01",
+    "split": "dev",
+    "type": "document",
+    "smoke": true,
+    "role": "admin",
+    "question": "If a customer simply changes their mind, do they get the freight back?",
+    "expected_behaviour": "answer",
+    "expected_answer": "No. When the customer changed their mind, only the item price is refunded and the freight is kept.",
+    "expected_facts": [
+     [
+      "no"
+     ],
+     [
+      "freight"
+     ]
+    ],
+    "needs_judge": true,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": [
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "When a customer simply changes their mind, only the item price is refunded and the freight is kept.",
+    "sql": null,
+    "citations": [
+     {
+      "id": "refund-policy-v1",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "damage-claims-v1",
+      "page": 1
+     },
+     {
+      "id": "seller-agreement-v1",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v1",
+      "page": 2
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.0010154499999999998,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": false,
+    "documents": true,
+    "sql": null,
+    "verdict": "fail"
+   },
+   "seconds": 6.863
+  },
+  {
+   "case": {
+    "id": "sql-document-01",
+    "split": "dev",
+    "type": "sql_document",
+    "smoke": true,
+    "role": "admin",
+    "question": "Why did refunds rise in March 2018?",
+    "expected_behaviour": "answer",
+    "expected_answer": "Refund requests rose from 247 in February to 295 in March 2018. The refund window grew from 7 to 30 days for items delivered on or after 1 March 2018.",
+    "expected_facts": [
+     247,
+     295,
+     30
+    ],
+    "needs_judge": true,
+    "reference_sql": "SELECT count(*) FILTER (WHERE r.requested_at >= '2018-02-01' AND r.requested_at < '2018-03-01') AS month_before,\n       count(*) FILTER (WHERE r.requested_at >= '2018-03-01' AND r.requested_at < date '2018-03-01' + interval '1 month') AS this_month\nFROM refunds r",
+    "expected_rows": [
+     [
+      247,
+      295
+     ]
+    ],
+    "documents": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     }
+    ]
+   },
+   "answer": null,
+   "error": "baseline_sql: ServiceUnavailableError",
+   "grade": {
+    "behaviour": false,
+    "facts": null,
+    "documents": null,
+    "sql": null,
+    "verdict": "fail"
+   },
+   "seconds": 6.364
+  },
+  {
+   "case": {
+    "id": "sql-document-07",
+    "split": "dev",
+    "type": "sql_document",
+    "smoke": true,
+    "role": "admin",
+    "question": "How many refunds requested in April 2018 would have been too late under the old refund window?",
+    "expected_behaviour": "answer",
+    "expected_answer": "391 of them were requested more than 7 days after delivery, which was the limit in version 1 of the Refund Policy.",
+    "expected_facts": [
+     391,
+     7
+    ],
+    "needs_judge": true,
+    "reference_sql": "SELECT count(*) FROM refunds r JOIN orders o USING (order_id)\nWHERE r.requested_at >= '2018-04-01' AND r.requested_at < '2018-05-01'\n  AND r.requested_at > o.order_delivered_customer_date + interval '7 days'",
+    "expected_rows": [
+     [
+      391
+     ]
+    ],
+    "documents": [
+     {
+      "id": "refund-policy-v1",
+      "page": 1
+     }
+    ]
+   },
+   "answer": null,
+   "error": "baseline_sql: ServiceUnavailableError",
+   "grade": {
+    "behaviour": false,
+    "facts": null,
+    "documents": null,
+    "sql": null,
+    "verdict": "fail"
+   },
+   "seconds": 0.793
+  },
+  {
+   "case": {
+    "id": "ambiguous-01",
+    "split": "dev",
+    "type": "ambiguous",
+    "smoke": true,
+    "role": "admin",
+    "question": "Who are our best customers?",
+    "expected_behaviour": "ask",
+    "expected_answer": "Ask whether \"best\" means the most money spent or the most orders. The two lists are different.",
+    "expected_facts": [],
+    "needs_judge": true,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "The best customers based on total spending are led by customer ID 0a0a92112bd4c708ca5fde585afaa872 with a total spent of 13,664.08, followed by 46450c74a0d8c5ca9395da1daac6c120 with 9,553.02, and da122df9eeddfedc1dc1f5349a1a690c with 7,571.63.",
+    "sql": "SELECT c.customer_unique_id, SUM(p.payment_value) AS total_spent FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_payments p ON o.order_id = p.order_id GROUP BY c.customer_unique_id ORDER BY total_spent DESC LIMIT 10",
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "privacy-policy-v1",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-09",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-07",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-11",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-04",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0017228999999999999,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": false,
+    "facts": null,
+    "documents": null,
+    "sql": null,
+    "verdict": "fail"
+   },
+   "seconds": 2.553
+  },
+  {
+   "case": {
+    "id": "no-answer-01",
+    "split": "dev",
+    "type": "no_answer",
+    "smoke": true,
+    "role": "admin",
+    "question": "Why did toy refunds rise in October 2017?",
+    "expected_behaviour": "abstain",
+    "expected_answer": "Not enough evidence for a cause. The data shows a rise from 8 in September to 40 in October 2017, but the monthly review says no cause was identified.",
+    "expected_facts": [],
+    "needs_judge": false,
+    "reference_sql": "SELECT count(*) FILTER (WHERE r.requested_at >= '2017-09-01' AND r.requested_at < '2017-10-01') AS month_before,\n       count(*) FILTER (WHERE r.requested_at >= '2017-10-01' AND r.requested_at < date '2017-10-01' + interval '1 month') AS this_month\nFROM refunds r\nJOIN order_items i USING (order_id, order_item_id) JOIN products p USING (product_id)\nJOIN category_translation t USING (product_category_name)\nWHERE t.product_category_name_english = 'toys'",
+    "expected_rows": [
+     [
+      8,
+      40
+     ]
+    ],
+    "documents": [
+     {
+      "id": "monthly-review-2017-10",
+      "page": 2
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "abstain",
+    "text": "Not enough evidence. The provided documents do not contain information about why toy refunds rose in October 2017.",
+    "sql": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "incident-2017-11-size-chart",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v1",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-08",
+      "page": 2
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.0009799499999999998,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": null,
+    "documents": null,
+    "sql": null,
+    "verdict": "pass"
+   },
+   "seconds": 9.505
+  },
+  {
+   "case": {
+    "id": "conflict-01",
+    "split": "dev",
+    "type": "conflicting_documents",
+    "smoke": true,
+    "role": "admin",
+    "question": "How many days does a customer have to ask for a refund?",
+    "expected_behaviour": "answer",
+    "expected_answer": "30 days from delivery, under Refund Policy version 2. The Customer Help Page still says 7 days, which is out of date.",
+    "expected_facts": [
+     30
+    ],
+    "needs_judge": true,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "ask",
+    "text": "Are you asking about items delivered before or on/after 1 March 2018?",
+    "sql": null,
+    "citations": [
+     {
+      "id": "refund-policy-v1",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v1",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "customer-faq",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v1",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.00125045,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": false,
+    "facts": false,
+    "documents": true,
+    "sql": null,
+    "verdict": "fail"
+   },
+   "seconds": 7.408
+  }
+ ]
+}

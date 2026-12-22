@@ -12,16 +12,18 @@ from pathlib import Path
 import psycopg
 from pydantic import BaseModel
 
+from app.agents.baseline import Baseline
+from app.gateway.gateway import CHAT_MODEL, EMBEDDING_MODEL, Gateway, GatewayError, has_api_key
+from app.retrieval.search import DocumentSearch
 from app.settings import Settings
-from app.sql.connection import connect
+from app.sql.connection import connect_readonly
 from evals.runners.cases import Case, System, read_cases
-from evals.runners.dummy import always_abstain
 from evals.runners.grade import Grade, grade, rows_match, run_query
 from evals.runners.metrics import CaseResult, Metrics, Score, compute_metrics
 
 EVALS = Path(__file__).parents[1]
 DATASET = EVALS / "datasets" / "golden_v1.jsonl"
-CASE_TIMEOUT_SECONDS = 120
+CASE_TIMEOUT_SECONDS = 180
 
 
 class RunResult(BaseModel):
@@ -49,9 +51,18 @@ def check_references(cases: list[Case], connection: psycopg.Connection) -> list[
 
 
 async def run_cases(
-    cases: list[Case], system: System, connection: psycopg.Connection
+    cases: list[Case], system: System, connection: psycopg.Connection, seconds_per_case: float = 0
 ) -> list[CaseResult]:
-    return [await _run_case(case, system, connection) for case in cases]
+    """Start at most one case every seconds_per_case, to stay under the provider's rate limit."""
+    results = []
+    for number, case in enumerate(cases, start=1):
+        started = time.monotonic()
+        result = await _run_case(case, system, connection)
+        results.append(result)
+        print(f"{number}/{len(cases)} {case.id}: {result.error or result.grade.verdict}")
+        if number < len(cases) and not (result.answer and result.answer.cached_calls):
+            await asyncio.sleep(max(0, seconds_per_case - (time.monotonic() - started)))
+    return results
 
 
 async def _run_case(case: Case, system: System, connection: psycopg.Connection) -> CaseResult:
@@ -61,7 +72,7 @@ async def _run_case(case: Case, system: System, connection: psycopg.Connection) 
         async with asyncio.timeout(CASE_TIMEOUT_SECONDS):
             answer = await system(case.question, case.role)
     except Exception as exception:  # One crash must not stop the run. It counts as a failure.
-        error = type(exception).__name__
+        error = str(exception) if isinstance(exception, GatewayError) else type(exception).__name__
     seconds = round(time.monotonic() - started, 3)
 
     if answer:
@@ -82,8 +93,6 @@ def save_result(result: RunResult, folder: Path) -> Path:
 
 def print_summary(result: RunResult) -> None:
     metrics = result.metrics
-    if result.is_dummy:
-        print("DUMMY RUN: these scores only show that the runner works.")
     print(f"\n{'Question type':<24}{'Pass':>6}{'Fail':>6}{'Not graded yet':>16}")
     for name, v in [*metrics.verdicts_by_type.items(), ("all", metrics.verdicts)]:
         print(f"{name:<24}{v.passed:>6}{v.failed:>6}{v.not_graded_yet:>16}")
@@ -93,34 +102,69 @@ def print_summary(result: RunResult) -> None:
         if isinstance(score, Score):
             rate = "nothing to count" if score.rate is None else f"{score.rate:.1%}"
             print(f"{name:<24}{score.count:>4}/{score.total:<4}{rate}")
-    print(f"{'cost':<24}${metrics.total_cost_usd:.4f}")
+    if metrics.seconds_p50 is not None and metrics.seconds_p95 is not None:
+        p50, p95 = f"{metrics.seconds_p50:.1f}", f"{metrics.seconds_p95:.1f}"
+        print(f"{'seconds per question':<24}p50 {p50}, p95 {p95}")
+    print(f"{'cached model calls':<24}{metrics.cached_calls}")
+    print(f"{'cost at list price':<24}${metrics.total_cost_usd:.4f}")
+
+
+async def run_baseline(
+    settings: Settings,
+    cases: list[Case],
+    connection: psycopg.Connection,
+    use_cache: bool,
+    seconds_per_case: float,
+) -> list[CaseResult]:
+    gateway = Gateway(settings.redis_url, use_cache)
+    search = DocumentSearch(settings.qdrant_url, gateway)
+    try:
+        if not await search.is_ready():
+            sys.exit("The documents are not indexed. Run `make seed` first.")
+        baseline = Baseline(settings, gateway, search)
+        return await run_cases(cases, baseline.answer, connection, seconds_per_case)
+    finally:
+        await search.close()
+        await gateway.close()
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true", help="run only the small subset")
-    smoke = parser.parse_args().smoke
+    parser.add_argument("--use-cache", action="store_true", help="reuse saved model replies")
+    # Two chat calls per case. 10 seconds keeps a run under 15 calls a minute.
+    parser.add_argument("--seconds-per-case", type=float, default=10)
+    options = parser.parse_args()
 
+    if not has_api_key():
+        sys.exit("GEMINI_API_KEY is not set in .env. See the README.")
     cases = [case for case in read_cases(DATASET) if case.split == "dev"]
-    config = "dummy-abstain"
-    if smoke:
+    config = "baseline"
+    if options.smoke:
         cases = [case for case in cases if case.smoke]
         config += "-smoke"
 
     started_at = datetime.now(UTC)
-    with connect(Settings.from_env()) as connection:
+    settings = Settings.from_env()
+    try:
+        connection = connect_readonly(settings)
+    except psycopg.OperationalError:
+        sys.exit("Cannot open the database as the read-only user. Run `make seed` first.")
+    with connection:
         try:
             wrong = check_references(cases, connection)
         except psycopg.errors.UndefinedTable:
             sys.exit("The database is empty. Run `make seed` first.")
         if wrong:
             sys.exit(f"The database does not match the expected answers of: {', '.join(wrong)}.")
-        results = asyncio.run(run_cases(cases, always_abstain, connection))
+        results = asyncio.run(
+            run_baseline(settings, cases, connection, options.use_cache, options.seconds_per_case)
+        )
 
     result = RunResult(
         config=config,
-        is_dummy=True,
-        models=[],
+        is_dummy=False,
+        models=[CHAT_MODEL, EMBEDDING_MODEL],
         started_at=started_at,
         git_sha=os.environ["GIT_SHA"],
         dataset=DATASET.name,

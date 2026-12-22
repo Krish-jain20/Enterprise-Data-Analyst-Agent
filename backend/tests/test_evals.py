@@ -11,9 +11,10 @@ from pathlib import Path
 import psycopg
 import pytest
 
+from app.agents.models import Answer, DocumentPage, Role
 from app.settings import Settings
 from app.sql.connection import connect
-from evals.runners.cases import Answer, Case, DocumentPage, Role, read_cases
+from evals.runners.cases import Case, read_cases
 from evals.runners.grade import grade, has_fact, rows_match, run_query
 from evals.runners.metrics import compute_metrics, wilson_interval
 from evals.runners.run import DATASET, check_references, run_cases
@@ -215,6 +216,16 @@ def test_metrics_count_correctly(db: psycopg.Connection) -> None:
     assert (metrics.clarification_precision.count, metrics.clarification_recall.count) == (1, 1)
     assert (metrics.sql_execution.count, metrics.sql_execution.total) == (2, 2)
     assert metrics.total_cost_usd == 2.5
+    assert metrics.seconds_p50 is not None
+
+
+def test_cached_runs_do_not_report_timing(db: psycopg.Connection) -> None:
+    async def system(question: str, role: Role) -> Answer:
+        return make_answer(cached_calls=1)
+
+    metrics = compute_metrics(asyncio.run(run_cases([make_case()], system, db)))
+
+    assert (metrics.cached_calls, metrics.seconds_p50, metrics.seconds_p95) == (1, None, None)
 
 
 def test_wilson_interval_matches_a_published_example() -> None:

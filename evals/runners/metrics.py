@@ -5,7 +5,8 @@ from collections.abc import Iterable
 
 from pydantic import BaseModel
 
-from evals.runners.cases import Answer, Behaviour, Case
+from app.agents.models import Answer, Behaviour
+from evals.runners.cases import Case
 from evals.runners.grade import Grade
 
 
@@ -47,8 +48,11 @@ class Metrics(BaseModel):
     clarification_precision: Score
     clarification_recall: Score
     errors: Score
-    seconds_p50: float
-    seconds_p95: float
+    # None when the cache answered some calls, because then the timing means nothing.
+    seconds_p50: float | None
+    seconds_p95: float | None
+    cached_calls: int
+    # At list price. The free tier charges nothing.
     total_cost_usd: float
 
 
@@ -56,6 +60,7 @@ def compute_metrics(results: list[CaseResult]) -> Metrics:
     verdicts = _verdicts(results)
     graded = verdicts.passed + verdicts.failed
     seconds = sorted(result.seconds for result in results)
+    cached_calls = sum(r.answer.cached_calls for r in results if r.answer)
     types = dict.fromkeys(result.case.type for result in results)
     return Metrics(
         verdicts=verdicts,
@@ -71,8 +76,9 @@ def compute_metrics(results: list[CaseResult]) -> Metrics:
         clarification_precision=_precision(results, "ask"),
         clarification_recall=_recall(results, "ask"),
         errors=_share(r.error is not None for r in results),
-        seconds_p50=_percentile(seconds, 50),
-        seconds_p95=_percentile(seconds, 95),
+        seconds_p50=None if cached_calls else _percentile(seconds, 50),
+        seconds_p95=None if cached_calls else _percentile(seconds, 95),
+        cached_calls=cached_calls,
         total_cost_usd=sum(r.answer.cost_usd for r in results if r.answer),
     )
 

@@ -7,7 +7,8 @@ from typing import Any, Literal
 import psycopg
 from pydantic import BaseModel
 
-from evals.runners.cases import Answer, Case, Value
+from app.agents.models import Answer
+from evals.runners.cases import Case, Value
 
 SQL_TIMEOUT = "10s"
 MAX_ROWS = 1000

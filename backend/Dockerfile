@@ -2,6 +2,8 @@
 FROM python:3.12-slim AS base
 RUN pip install --no-cache-dir uv==0.14.0
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1
+# Use the price list that ships with LiteLLM, so the same version always gives the same costs
+ENV LITELLM_LOCAL_MODEL_COST_MAP=True
 WORKDIR /srv
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev

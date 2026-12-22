@@ -6,6 +6,7 @@ x-backend-environment: &backend-environment
   POSTGRES_USER: ${POSTGRES_USER}
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
   POSTGRES_DB: ${POSTGRES_DB}
+  POSTGRES_READONLY_PASSWORD: ${POSTGRES_READONLY_PASSWORD:?is missing from .env. Copy the new lines from .env.example}
   QDRANT_URL: http://qdrant:6333
   REDIS_URL: redis://redis:6379
 
@@ -68,6 +69,9 @@ services:
 
   redis:
     image: redis:8-alpine
+    # Keep the saved model replies when the containers are removed.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis-data:/data"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 3s
@@ -82,9 +86,9 @@ services:
     environment:
       <<: *backend-environment
       DATA_DIR: /data
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     volumes: ["./data:/data"]
-    depends_on:
-      postgres: { condition: service_healthy }
+    depends_on: *needs-databases
 
   eval:
     profiles: [tools]
@@ -93,9 +97,9 @@ services:
     environment:
       <<: *backend-environment
       GIT_SHA: ${GIT_SHA:-unknown}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     volumes: ["./evals:/srv/evals"]
-    depends_on:
-      postgres: { condition: service_healthy }
+    depends_on: *needs-databases
 
   backend-test:
     profiles: [tools]
@@ -113,3 +117,4 @@ services:
 volumes:
   postgres-data:
   qdrant-data:
+  redis-data:
