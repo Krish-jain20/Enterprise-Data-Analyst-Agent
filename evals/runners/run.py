@@ -8,13 +8,14 @@ import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Protocol
 
 import psycopg
 from pydantic import BaseModel
 
 from app.agents.baseline import Baseline
 from app.gateway.gateway import CHAT_MODEL, EMBEDDING_MODEL, Gateway, GatewayError, has_api_key
-from app.retrieval.search import DocumentSearch
+from app.retrieval.search import DocumentSearch, SearchOptions
 from app.settings import Settings
 from app.sql.connection import connect_readonly
 from evals.runners.cases import Case, System, read_cases
@@ -24,6 +25,14 @@ from evals.runners.metrics import CaseResult, Metrics, Score, compute_metrics
 EVALS = Path(__file__).parents[1]
 DATASET = EVALS / "datasets" / "golden_v1.jsonl"
 CASE_TIMEOUT_SECONDS = 180
+
+# The systems we can score. They use the same prompts and differ only in search.
+SYSTEMS = {
+    "baseline": SearchOptions(),
+    "better-search": SearchOptions(
+        titles=True, hybrid=True, current_only=True, whole_pages=True, rerank=True
+    ),
+}
 
 
 class RunResult(BaseModel):
@@ -97,7 +106,21 @@ def rescore(old: RunResult, cases: list[Case], connection: psycopg.Connection) -
     return results
 
 
-def save_result(result: RunResult, folder: Path) -> Path:
+class SavedResult(Protocol):
+    """What every kind of results file has."""
+
+    config: str
+    started_at: datetime
+    git_sha: str
+
+    def model_dump_json(self, *, indent: int) -> str: ...
+
+
+def dataset_hash() -> str:
+    return hashlib.sha256(DATASET.read_bytes()).hexdigest()
+
+
+def save_result(result: SavedResult, folder: Path) -> Path:
     name = f"{result.started_at:%Y-%m-%dT%H%M%SZ}-{result.git_sha}-{result.config}.json"
     path = folder / name
     # Mode "x" refuses to overwrite an older result.
@@ -124,8 +147,9 @@ def print_summary(result: RunResult) -> None:
     print(f"{'cost at list price':<24}${metrics.total_cost_usd:.4f}")
 
 
-async def run_baseline(
+async def run_system(
     settings: Settings,
+    options: SearchOptions,
     cases: list[Case],
     connection: psycopg.Connection,
     use_cache: bool,
@@ -136,8 +160,8 @@ async def run_baseline(
     try:
         if not await search.is_ready():
             sys.exit("The documents are not indexed. Run `make seed` first.")
-        baseline = Baseline(settings, gateway, search)
-        return await run_cases(cases, baseline.answer, connection, seconds_per_case)
+        system = Baseline(settings, gateway, search, options)
+        return await run_cases(cases, system.answer, connection, seconds_per_case)
     finally:
         await search.close()
         await gateway.close()
@@ -146,9 +170,10 @@ async def run_baseline(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true", help="run only the small subset")
+    parser.add_argument("--system", choices=SYSTEMS, default="better-search")
     parser.add_argument("--use-cache", action="store_true", help="reuse saved model replies")
-    # Two chat calls per case. 10 seconds keeps a run under 15 calls a minute.
-    parser.add_argument("--seconds-per-case", type=float, default=10)
+    # At most three chat calls per case. 13 seconds keeps a run under 15 calls a minute.
+    parser.add_argument("--seconds-per-case", type=float, default=13)
     parser.add_argument(
         "--rescore", metavar="FILE", help="grade the answers in a results file again"
     )
@@ -158,7 +183,7 @@ def main() -> None:
         sys.exit("GEMINI_API_KEY is not set in .env. See the README.")
     cases = [case for case in read_cases(DATASET) if case.split == "dev"]
     old = None
-    config = "baseline"
+    config = options.system
     if options.smoke:
         cases = [case for case in cases if case.smoke]
         config += "-smoke"
@@ -184,8 +209,13 @@ def main() -> None:
             results = rescore(old, cases, connection)
         else:
             results = asyncio.run(
-                run_baseline(
-                    settings, cases, connection, options.use_cache, options.seconds_per_case
+                run_system(
+                    settings,
+                    SYSTEMS[options.system],
+                    cases,
+                    connection,
+                    options.use_cache,
+                    options.seconds_per_case,
                 )
             )
 
@@ -197,7 +227,7 @@ def main() -> None:
         started_at=started_at,
         git_sha=os.environ["GIT_SHA"],
         dataset=DATASET.name,
-        dataset_sha256=hashlib.sha256(DATASET.read_bytes()).hexdigest(),
+        dataset_sha256=dataset_hash(),
         metrics=compute_metrics(results),
         cases=results,
     )

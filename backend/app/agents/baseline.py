@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from app.agents.models import Answer, Behaviour, DocumentPage, Role
 from app.gateway.gateway import Gateway
 from app.retrieval.chunks import Chunk
-from app.retrieval.search import DocumentSearch
+from app.retrieval.search import DocumentSearch, SearchOptions
 from app.settings import Settings
 from app.sql.execute import QueryResult, execute_readonly
 
@@ -41,10 +41,18 @@ class AnswerDraft(BaseModel):
 
 
 class Baseline:
-    def __init__(self, settings: Settings, gateway: Gateway, search: DocumentSearch) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        gateway: Gateway,
+        search: DocumentSearch,
+        options: SearchOptions | None = None,
+    ) -> None:
+        """Without options this is the baseline. Options change the search and nothing else."""
         self._settings = settings
         self._gateway = gateway
         self._search = search
+        self._options = options or SearchOptions()
         # The model sees the same file that creates the tables, without the DROP at the top.
         _, create, tables = SCHEMA.read_text().partition("CREATE TABLE")
         self._schema = create + tables
@@ -52,7 +60,7 @@ class Baseline:
         self._answer_prompt = ANSWER_PROMPT.read_text()
 
     async def answer(self, question: str, role: Role) -> Answer:
-        chunks, search_cost = await self._search.search(question, limit=PASSAGES)
+        chunks, search_cost = await self._search.search(question, PASSAGES, self._options)
         context = f"User: {USERS[role]}\nQuestion: {question}\n\n{_format_passages(chunks)}"
 
         draft = await self._gateway.generate(

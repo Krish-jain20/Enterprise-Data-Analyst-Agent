@@ -93,7 +93,7 @@ services:
   eval:
     profiles: [tools]
     build: { context: ./backend, target: runtime }
-    entrypoint: ["python", "-m", "evals.runners.run"]
+    entrypoint: ["sh", "-c", "exec python -m evals.runners.$$0 \"$$@\""]
     environment:
       <<: *backend-environment
       GIT_SHA: ${GIT_SHA:-unknown}

@@ -58,7 +58,16 @@ class FakeGateway(Gateway):
 
 
 def make_chunk(document_id: str, text: str) -> Chunk:
-    return Chunk(document_id=document_id, title="T", version=1, region="all", page=2, text=text)
+    return Chunk(
+        document_id=document_id,
+        title="T",
+        version=1,
+        superseded_on=None,
+        region="all",
+        page=2,
+        text=text,
+        page_text=text,
+    )
 
 
 def ask(settings: Settings, gateway: FakeGateway) -> Answer:  # noqa: F811
