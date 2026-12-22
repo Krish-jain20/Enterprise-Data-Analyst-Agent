@@ -2,7 +2,7 @@
 
 An employee asks a business question in plain English. The system answers from the company's SQL database and documents, and shows proof for every claim. If the evidence is weak, it asks a clarifying question or says "not enough evidence".
 
-**Status: in development.** The project runs and has its data (milestone 1). There is no AI in it yet. Progress is in [docs/PROGRESS.md](docs/PROGRESS.md).
+**Status: in development.** The project runs, and has its data and its first 50 test questions (milestone 2). There is no AI in it yet. Progress is in [docs/PROGRESS.md](docs/PROGRESS.md).
 
 **Results:** Not measured yet.
 
@@ -26,12 +26,14 @@ The first run takes a few minutes because it downloads the images. Then open htt
 |---|---|
 | `make up` | Start everything and wait until it is healthy |
 | `make seed` | Load the Olist data and create the synthetic refunds and documents |
+| `make eval` | Run every dev question and save the scores in `evals/results/` |
+| `make eval-smoke` | Run a small, fast subset of the questions |
 | `make down` | Stop everything and keep the data |
 | `make logs` | Follow the logs |
 | `make test` | Run the tests against real databases |
 | `make lint` | Check style and types with ruff, mypy, eslint and tsc |
 
-`make eval`, `make eval-smoke` and `make redteam` stop with an error that names the milestone that will build them.
+`make redteam` stops with an error, because it is built in milestone 14. Until milestone 3 there is no AI to test, so `make eval` scores a dummy that always says "not enough evidence".
 
 **If a port is already in use**, change `BACKEND_PORT` or `FRONTEND_PORT` in `.env` and run `make up` again.
 

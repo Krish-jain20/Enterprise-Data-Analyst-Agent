@@ -33,6 +33,9 @@ Report counts with percentages (for example 41/50), and a 95% interval for headl
 ## Judge
 Use code to grade whatever code can grade (numbers, SQL results, behaviour). Use an LLM judge only for free text. Check it against 100 human grades with Cohen's kappa, and publish the kappa even if it is low.
 
+### How code grades an answer
+A case fails if the system chose the wrong behaviour (answer, ask, abstain), left out an expected fact, or did not cite an expected document page. If code finds no mistake but the wording needs judging, the verdict is "not graded yet" until the judge exists (milestone 9). SQL execution accuracy is reported separately, because a correct answer can come from a query with a different shape.
+
 ## Ablation
 Run the baseline, then add one part at a time: hybrid search, reranker, planner, semantic layer, SQL checks, verifier. Record accuracy, latency and cost for each.
 

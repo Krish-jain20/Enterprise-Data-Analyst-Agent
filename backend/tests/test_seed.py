@@ -25,8 +25,9 @@ from app.seed.refunds import (
     save_refunds,
 )
 from app.seed.reviews import write_reviews
-from app.seed.run import connect, seed
+from app.seed.run import seed
 from app.settings import Settings
+from app.sql.connection import connect
 from tests.olist_sample import write_olist_sample
 
 DATA_DIR = Path(os.environ["DATA_DIR"])

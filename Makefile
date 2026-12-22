@@ -33,13 +33,16 @@ lint: .env ## Check code style and types: ruff, mypy, eslint, tsc
 seed: .env ## Load the Olist data and create the synthetic refunds and documents
 	$(RUN_TOOL) --user "$$(id -u):$$(id -g)" seed
 
-# These stop with an error on purpose, so nobody mistakes them for a passing run.
+# The results file records the exact code version. "-dirty" means uncommitted changes.
+EVAL = GIT_SHA=$$(git describe --always --dirty --exclude '*') $(RUN_TOOL) --user "$$(id -u):$$(id -g)" eval
 
-eval: ## Not built yet (milestone 2)
-	@echo "make eval is not built yet. It arrives in milestone 2."; exit 1
+eval: .env ## Run every dev question and save the scores in evals/results/
+	$(EVAL)
 
-eval-smoke: ## Not built yet (milestone 2)
-	@echo "make eval-smoke is not built yet. It arrives in milestone 2."; exit 1
+eval-smoke: .env ## Run a small, fast subset of the questions
+	$(EVAL) --smoke
+
+# This stops with an error on purpose, so nobody mistakes it for a passing run.
 
 redteam: ## Not built yet (milestone 14)
 	@echo "make redteam is not built yet. It arrives in milestone 14."; exit 1

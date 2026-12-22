@@ -68,3 +68,21 @@ Record choices and things that did not work. This is interview material.
 
 ## 2026-12-22, Two new libraries, approved by the owner
 - `fpdf2` creates the PDFs and `PyYAML` reads the planted causes.
+
+## 2026-12-22, Code grades first, and never passes free text alone
+- Problem: an LLM judge can be wrong, but code cannot judge wording.
+- Choice and why: code checks behaviour, facts and cited pages. If those are right and the wording still matters, the verdict is "not graded yet", not a pass. This avoids inflated scores before the judge exists.
+- What would change our mind: a judge that agrees well with human grades (milestone 9).
+
+## 2026-12-22, Check the answer key before every run
+- Problem: if the data changes, the expected answers become wrong without anyone noticing.
+- Choice and why: `make eval` first runs every reference query and stops if a result differs from the stored answer.
+
+## 2026-12-22, Extra columns do not fail a SQL result
+- Problem: a query can be right but return an extra column or another row order.
+- Choice and why: the rows must match in number and contain our expected values. Column names, column order and row order are ignored.
+- What would change our mind: wrong queries that pass this check.
+
+## 2026-12-22, Some questions depend on who asks
+- Problem: access control needs measuring, not only testing.
+- Choice and why: "Why did refunds in Bahia rise in May 2018?" appears twice. The north analyst should get the answer, and the south analyst should get "not enough evidence".

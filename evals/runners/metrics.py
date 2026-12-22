@@ -1,0 +1,124 @@
+"""Turns graded answers into the scores we report. Every score keeps its counts."""
+
+import math
+from collections.abc import Iterable
+
+from pydantic import BaseModel
+
+from evals.runners.cases import Answer, Behaviour, Case
+from evals.runners.grade import Grade
+
+
+class CaseResult(BaseModel):
+    case: Case
+    # None when the system crashed or timed out. The error says why, and the case fails.
+    answer: Answer | None
+    error: str | None
+    grade: Grade
+    seconds: float
+
+
+class Score(BaseModel):
+    """For example 41 out of 50. `rate` is None when there was nothing to count."""
+
+    count: int
+    total: int
+    rate: float | None
+
+
+class Verdicts(BaseModel):
+    passed: int
+    failed: int
+    not_graded_yet: int
+
+
+class Metrics(BaseModel):
+    verdicts: Verdicts
+    # Passed out of the cases that got a verdict, with a 95% Wilson interval.
+    correct: Score
+    correct_95_interval: tuple[float, float] | None
+    verdicts_by_type: dict[str, Verdicts]
+    behaviour: Score
+    facts: Score
+    documents: Score
+    sql_execution: Score
+    abstention_precision: Score
+    abstention_recall: Score
+    clarification_precision: Score
+    clarification_recall: Score
+    errors: Score
+    seconds_p50: float
+    seconds_p95: float
+    total_cost_usd: float
+
+
+def compute_metrics(results: list[CaseResult]) -> Metrics:
+    verdicts = _verdicts(results)
+    graded = verdicts.passed + verdicts.failed
+    seconds = sorted(result.seconds for result in results)
+    types = dict.fromkeys(result.case.type for result in results)
+    return Metrics(
+        verdicts=verdicts,
+        correct=_score(verdicts.passed, graded),
+        correct_95_interval=wilson_interval(verdicts.passed, graded),
+        verdicts_by_type={t: _verdicts([r for r in results if r.case.type == t]) for t in types},
+        behaviour=_share(r.grade.behaviour for r in results),
+        facts=_share(r.grade.facts for r in results),
+        documents=_share(r.grade.documents for r in results),
+        sql_execution=_share(r.grade.sql for r in results),
+        abstention_precision=_precision(results, "abstain"),
+        abstention_recall=_recall(results, "abstain"),
+        clarification_precision=_precision(results, "ask"),
+        clarification_recall=_recall(results, "ask"),
+        errors=_share(r.error is not None for r in results),
+        seconds_p50=_percentile(seconds, 50),
+        seconds_p95=_percentile(seconds, 95),
+        total_cost_usd=sum(r.answer.cost_usd for r in results if r.answer),
+    )
+
+
+def wilson_interval(count: int, total: int) -> tuple[float, float] | None:
+    """The range that likely holds the true rate. It stays sensible for small samples."""
+    if total == 0:
+        return None
+    z = 1.96
+    rate = count / total
+    centre = rate + z**2 / (2 * total)
+    margin = z * math.sqrt(rate * (1 - rate) / total + z**2 / (4 * total**2))
+    scale = 1 + z**2 / total
+    return round((centre - margin) / scale, 4), round((centre + margin) / scale, 4)
+
+
+def _verdicts(results: list[CaseResult]) -> Verdicts:
+    verdicts = [result.grade.verdict for result in results]
+    return Verdicts(
+        passed=verdicts.count("pass"),
+        failed=verdicts.count("fail"),
+        not_graded_yet=verdicts.count("not_graded_yet"),
+    )
+
+
+def _score(count: int, total: int) -> Score:
+    return Score(count=count, total=total, rate=round(count / total, 4) if total else None)
+
+
+def _share(checks: Iterable[bool | None]) -> Score:
+    """How many checks passed, leaving out the ones that do not apply."""
+    applicable = [check for check in checks if check is not None]
+    return _score(sum(applicable), len(applicable))
+
+
+def _precision(results: list[CaseResult], behaviour: Behaviour) -> Score:
+    """When the system did this, how often was it right to?"""
+    did = [r for r in results if r.answer and r.answer.behaviour == behaviour]
+    return _share(r.case.expected_behaviour == behaviour for r in did)
+
+
+def _recall(results: list[CaseResult], behaviour: Behaviour) -> Score:
+    """When the system should have done this, how often did it?"""
+    should = [r for r in results if r.case.expected_behaviour == behaviour]
+    return _share(r.answer is not None and r.answer.behaviour == behaviour for r in should)
+
+
+def _percentile(ordered: list[float], percent: int) -> float:
+    return ordered[math.ceil(len(ordered) * percent / 100) - 1]

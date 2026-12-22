@@ -4,8 +4,6 @@ import os
 import sys
 from pathlib import Path
 
-import psycopg
-
 from app.seed.causes import read_rules
 from app.seed.documents import read_documents, save_documents
 from app.seed.load import SeedError, create_tables, load_olist
@@ -19,17 +17,7 @@ from app.seed.refunds import (
 from app.seed.report import write_report
 from app.seed.reviews import write_reviews
 from app.settings import Settings
-
-
-def connect(settings: Settings) -> psycopg.Connection:
-    return psycopg.connect(
-        host=settings.postgres_host,
-        port=settings.postgres_port,
-        user=settings.postgres_user,
-        password=settings.postgres_password.get_secret_value(),
-        dbname=settings.postgres_db,
-        connect_timeout=10,
-    )
+from app.sql.connection import connect
 
 
 def seed(settings: Settings, data_dir: Path) -> list[CauseCheck]:
