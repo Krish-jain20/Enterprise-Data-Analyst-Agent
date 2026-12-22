@@ -2,7 +2,7 @@
 
 RUN_TOOL = docker compose run --rm --build
 
-.PHONY: help up down logs test lint seed eval eval-smoke redteam
+.PHONY: help up down logs test lint seed eval eval-smoke rescore redteam
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "make %-12s %s\n", $$1, $$2}'
@@ -41,6 +41,9 @@ eval: .env ## Run every dev question and save the scores (about 9 minutes, uses 
 
 eval-smoke: .env ## Run a small, fast subset of the questions
 	$(EVAL) --smoke
+
+rescore: .env ## Grade saved answers again, with no AI calls: make rescore FILE=<results file name>
+	$(EVAL) --rescore $(FILE)
 
 # This stops with an error on purpose, so nobody mistakes it for a passing run.
 

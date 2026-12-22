@@ -37,7 +37,8 @@ class Case(BaseModel):
     needs_judge: bool
     reference_sql: str | None
     expected_rows: list[list[Value]] | None
-    documents: list[DocumentPage]
+    # Every document must be cited. A list holds pages that prove the same thing.
+    documents: list[DocumentPage | list[DocumentPage]]
 
 
 # A system under test takes the question and the user's role.

@@ -35,6 +35,8 @@ class RunResult(BaseModel):
     git_sha: str
     dataset: str
     dataset_sha256: str
+    # Set when saved answers were graded again after a test question changed.
+    rescored_from: str | None = None
     metrics: Metrics
     cases: list[CaseResult]
 
@@ -80,6 +82,19 @@ async def _run_case(case: Case, system: System, connection: psycopg.Connection) 
     else:
         result = Grade(behaviour=False, facts=None, documents=None, sql=None, verdict="fail")
     return CaseResult(case=case, answer=answer, error=error, grade=result, seconds=seconds)
+
+
+def rescore(old: RunResult, cases: list[Case], connection: psycopg.Connection) -> list[CaseResult]:
+    """Grade the saved answers again with the current questions. Calls no model."""
+    current = {case.id: case for case in cases}
+    results = []
+    for result in old.cases:
+        case = current[result.case.id]
+        if case.question != result.case.question or case.role != result.case.role:
+            sys.exit(f"{case.id} asks something else now, so its saved answer cannot be reused.")
+        new_grade = grade(case, result.answer, connection) if result.answer else result.grade
+        results.append(result.model_copy(update={"case": case, "grade": new_grade}))
+    return results
 
 
 def save_result(result: RunResult, folder: Path) -> Path:
@@ -134,15 +149,23 @@ def main() -> None:
     parser.add_argument("--use-cache", action="store_true", help="reuse saved model replies")
     # Two chat calls per case. 10 seconds keeps a run under 15 calls a minute.
     parser.add_argument("--seconds-per-case", type=float, default=10)
+    parser.add_argument(
+        "--rescore", metavar="FILE", help="grade the answers in a results file again"
+    )
     options = parser.parse_args()
 
-    if not has_api_key():
+    if not options.rescore and not has_api_key():
         sys.exit("GEMINI_API_KEY is not set in .env. See the README.")
     cases = [case for case in read_cases(DATASET) if case.split == "dev"]
+    old = None
     config = "baseline"
     if options.smoke:
         cases = [case for case in cases if case.smoke]
         config += "-smoke"
+
+    if options.rescore:
+        old = RunResult.model_validate_json((EVALS / "results" / options.rescore).read_text())
+        config = f"{old.config}-rescored"
 
     started_at = datetime.now(UTC)
     settings = Settings.from_env()
@@ -157,14 +180,20 @@ def main() -> None:
             sys.exit("The database is empty. Run `make seed` first.")
         if wrong:
             sys.exit(f"The database does not match the expected answers of: {', '.join(wrong)}.")
-        results = asyncio.run(
-            run_baseline(settings, cases, connection, options.use_cache, options.seconds_per_case)
-        )
+        if old:
+            results = rescore(old, cases, connection)
+        else:
+            results = asyncio.run(
+                run_baseline(
+                    settings, cases, connection, options.use_cache, options.seconds_per_case
+                )
+            )
 
     result = RunResult(
         config=config,
         is_dummy=False,
-        models=[CHAT_MODEL, EMBEDDING_MODEL],
+        models=old.models if old else [CHAT_MODEL, EMBEDDING_MODEL],
+        rescored_from=options.rescore,
         started_at=started_at,
         git_sha=os.environ["GIT_SHA"],
         dataset=DATASET.name,
