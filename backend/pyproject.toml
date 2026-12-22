@@ -1,0 +1,40 @@
+[project]
+name = "enterprise-data-analyst-agent"
+version = "0.1.0"
+description = "Backend API for the Enterprise Data Analyst Agent"
+requires-python = "==3.12.*"
+dependencies = [
+    "fastapi>=0.168.4",
+    "httpx2>=2.18.1",
+    "psycopg[binary]>=3.3.10",
+    "redis>=8.2.1",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "uvicorn>=0.58.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"] # pytest uses plain assert statements
+
+[tool.mypy]
+strict = true
+files = ["app", "tests"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
