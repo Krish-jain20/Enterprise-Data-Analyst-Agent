@@ -1,0 +1,90 @@
+name: enterprise-data-analyst-agent
+
+x-backend-environment: &backend-environment
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: 5432
+  POSTGRES_USER: ${POSTGRES_USER}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  POSTGRES_DB: ${POSTGRES_DB}
+  QDRANT_URL: http://qdrant:6333
+  REDIS_URL: redis://redis:6379
+
+x-needs-databases: &needs-databases
+  postgres: { condition: service_healthy }
+  qdrant: { condition: service_healthy }
+  redis: { condition: service_healthy }
+
+# The databases have no `ports`, so only the other containers can reach them.
+# The web page and the API are published on this computer only (127.0.0.1).
+services:
+  frontend:
+    build: { context: ./frontend, target: runtime }
+    environment:
+      BACKEND_URL: http://backend:8000
+    ports: ["127.0.0.1:${FRONTEND_PORT}:3000"]
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+
+  backend:
+    build: { context: ./backend, target: runtime }
+    environment: *backend-environment
+    ports: ["127.0.0.1:${BACKEND_PORT}:8000"]
+    depends_on: *needs-databases
+    healthcheck:
+      # Fails unless /health answers 200, which means every database is reachable.
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      # -h makes it wait for the real server, not the temporary one used during first setup.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+    volumes: ["qdrant-data:/qdrant/storage"]
+    healthcheck:
+      # The image has no curl or wget, so check that the port accepts a connection.
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/6333"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Tools for `make test` and `make lint`. The profile keeps `make up` from starting them.
+  backend-test:
+    profiles: [tools]
+    build: { context: ./backend, target: test }
+    environment: *backend-environment
+    depends_on: *needs-databases
+
+  frontend-lint:
+    profiles: [tools]
+    build: { context: ./frontend, target: source }
+
+volumes:
+  postgres-data:
+  qdrant-data:
