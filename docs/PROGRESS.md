@@ -1,10 +1,10 @@
 # Progress
 
-**Current milestone:** 1
+**Current milestone:** 2
 **Status:** built, waiting for the owner's review
 
 ## Latest measured results
-None yet.
+None yet. The only results file is a dummy run that proves the scoring tool works.
 
 ## Known problems
 None yet.
@@ -35,4 +35,12 @@ Checked on a fresh `git clone` in a Linux cloud container (not yet on Windows or
 Checked on a fresh `git clone` in a Linux cloud container (not yet on Windows or Mac):
 - `make seed`: every row loaded and all 9 planted changes visible. A second run gave identical refunds, PDFs and report
 - `make test`: 17 passed
+- `make lint`: passed
+
+### 2026-12-22, milestone 2
+Wrote the first 50 test questions (all dev) and the scoring tool behind `make eval` and `make eval-smoke`. The owner still has to review every question.
+
+Checked on a fresh `git clone` in a Linux cloud container (not yet on Windows or Mac):
+- `make eval`: ran all 50 questions against a dummy that always abstains, and saved a results file. The dummy passed only the 5 no-answer questions, as it should
+- `make test`: 45 passed
 - `make lint`: passed

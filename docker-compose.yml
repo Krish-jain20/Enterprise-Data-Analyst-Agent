@@ -74,7 +74,7 @@ services:
       timeout: 3s
       retries: 20
 
-  # Tools for `make seed`, `make test` and `make lint`. The profile keeps `make up` from starting them.
+  # Tools for `make seed`, `make eval`, `make test` and `make lint`. The profile keeps `make up` from starting them.
   seed:
     profiles: [tools]
     build: { context: ./backend, target: runtime }
@@ -86,13 +86,24 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
 
+  eval:
+    profiles: [tools]
+    build: { context: ./backend, target: runtime }
+    entrypoint: ["python", "-m", "evals.runners.run"]
+    environment:
+      <<: *backend-environment
+      GIT_SHA: ${GIT_SHA:-unknown}
+    volumes: ["./evals:/srv/evals"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
   backend-test:
     profiles: [tools]
     build: { context: ./backend, target: test }
     environment:
       <<: *backend-environment
       DATA_DIR: /data
-    volumes: ["./data:/data:ro"]
+    volumes: ["./data:/data:ro", "./evals:/srv/evals:ro"]
     depends_on: *needs-databases
 
   frontend-lint:
