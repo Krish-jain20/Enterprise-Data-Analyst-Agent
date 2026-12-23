@@ -55,6 +55,11 @@ class Metrics(BaseModel):
     errors: Score
     # Queries that failed at first and worked after a repair. None in files from before the planner.
     queries_repaired: Score | None = None
+    # Questions with an answer where the system asked or refused.
+    wrongly_not_answered: Score | None = None
+    # Claims the checker accepted, out of all it saw. The checker is partly a model, and
+    # it is not compared with human grades yet (milestone 9).
+    claims_accepted: Score | None = None
     # None when the cache answered some calls, because then the timing means nothing.
     seconds_p50: float | None
     seconds_p95: float | None
@@ -84,6 +89,12 @@ def compute_metrics(results: list[CaseResult]) -> Metrics:
         clarification_recall=_recall(results, "ask"),
         errors=_share(r.error is not None for r in results),
         queries_repaired=_queries_repaired(results),
+        wrongly_not_answered=_share(
+            r.answer is not None and r.answer.behaviour != "answer"
+            for r in results
+            if r.case.expected_behaviour == "answer"
+        ),
+        claims_accepted=_claims_accepted(results),
         seconds_p50=None if cached_calls else _percentile(seconds, 50),
         seconds_p95=None if cached_calls else _percentile(seconds, 95),
         cached_calls=cached_calls,
@@ -139,3 +150,9 @@ def _queries_repaired(results: list[CaseResult]) -> Score:
     broken = sum(run.attempt == 1 and run.error is not None for run in runs)
     repaired = sum(run.attempt > 1 and run.error is None for run in runs)
     return Score.of(repaired, broken)
+
+
+def _claims_accepted(results: list[CaseResult]) -> Score:
+    answers = [result.answer for result in results if result.answer]
+    accepted = sum(len(answer.claims) for answer in answers)
+    return Score.of(accepted, accepted + sum(len(answer.rejected_claims) for answer in answers))

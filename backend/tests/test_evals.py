@@ -12,13 +12,13 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from app.agents.models import Answer, DocumentPage, QueryRun, Role, Turn
+from app.agents.models import Answer, Claim, DocumentPage, QueryRun, RejectedClaim, Role, Turn
 from app.gateway.gateway import DailyLimitError
 from app.settings import Settings
 from app.sql.connection import connect
 from evals.runners.cases import Case, read_cases
 from evals.runners.grade import grade, has_fact, rows_match, run_query
-from evals.runners.metrics import compute_metrics, wilson_interval
+from evals.runners.metrics import Score, compute_metrics, wilson_interval
 from evals.runners.run import DATASET, DATASETS, RunResult, check_references, rescore, run_cases
 from tests.test_seed import pdf_text
 
@@ -271,6 +271,26 @@ def test_metrics_count_correctly(db: psycopg.Connection) -> None:
     assert (metrics.sql_execution.count, metrics.sql_execution.total) == (2, 2)
     assert metrics.total_cost_usd == 2.5
     assert metrics.seconds_p50 is not None
+
+
+def test_refusals_and_rejected_claims_are_counted(db: psycopg.Connection) -> None:
+    claim = Claim(text="2 refunds.", proof=["Q1"])
+    rejected = RejectedClaim(text="It was the weather.", problem="It has no proof.")
+
+    async def system(question: str, role: Role, history: list[Turn]) -> Answer:
+        if question == "refuse":
+            return make_answer(behaviour="abstain")
+        return make_answer(claims=[claim, claim], rejected_claims=[rejected])
+
+    cases = [
+        make_case(),
+        make_case(question="refuse"),
+        make_case(question="refuse", expected_behaviour="abstain"),
+    ]
+    metrics = compute_metrics(asyncio.run(run_cases(cases, system, db)))
+
+    assert metrics.wrongly_not_answered == Score.of(1, 2)
+    assert metrics.claims_accepted == Score.of(2, 3)
 
 
 def test_repaired_queries_are_counted(db: psycopg.Connection) -> None:

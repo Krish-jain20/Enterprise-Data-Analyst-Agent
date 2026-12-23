@@ -44,6 +44,18 @@ class ProgramRun(BaseModel):
     error: str | None = None
 
 
+class Claim(BaseModel):
+    """One sentence of an answer, with the labels of the evidence that proves it."""
+
+    text: str
+    proof: list[str]
+
+
+class RejectedClaim(BaseModel):
+    text: str
+    problem: str
+
+
 class Answer(BaseModel):
     behaviour: Behaviour
     text: str
@@ -53,6 +65,10 @@ class Answer(BaseModel):
     programs: list[ProgramRun] = []
     # The full question we answered, if the user's own words needed the chat to make sense.
     rewritten_question: str | None = None
+    # The sentences of the answer. The checker accepted all of them.
+    claims: list[Claim] = []
+    # Sentences the checker refused, also when a second try repaired them.
+    rejected_claims: list[RejectedClaim] = []
     citations: list[DocumentPage] = []
     # The pages that search returned, whether or not the answer used them.
     retrieved: list[DocumentPage] = []
