@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from decimal import Decimal
 from typing import Any
 
 from pydantic import BaseModel
@@ -26,10 +27,14 @@ async def execute_python(
     async with asyncio.timeout(TIMEOUT_SECONDS):
         reader, writer = await asyncio.open_unix_connection(settings.sandbox_socket)
         try:
-            # Dates and exact decimals become text.
-            request = json.dumps({"code": code, "results": results}, default=str)
+            request = json.dumps({"code": code, "results": results}, default=_to_json)
             writer.write(request.encode())
             writer.write_eof()
             return ProgramResult.model_validate_json(await reader.read())
         finally:
             writer.close()
+
+
+def _to_json(value: object) -> float | str:
+    """PostgreSQL returns exact decimals and dates, which JSON does not have."""
+    return float(value) if isinstance(value, Decimal) else str(value)

@@ -19,7 +19,7 @@ from app.sql.connection import connect
 from evals.runners.cases import Case, read_cases
 from evals.runners.grade import grade, has_fact, rows_match, run_query
 from evals.runners.metrics import compute_metrics, wilson_interval
-from evals.runners.run import DATASET, RunResult, check_references, rescore, run_cases
+from evals.runners.run import DATASET, DATASETS, RunResult, check_references, rescore, run_cases
 from tests.test_seed import pdf_text
 
 DOCUMENTS = Path(os.environ["DATA_DIR"]) / "documents"

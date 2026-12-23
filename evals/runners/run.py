@@ -42,7 +42,8 @@ SYSTEMS: dict[str, tuple[type[Baseline] | type[PlannedAgent], SearchOptions]] = 
     "baseline": (Baseline, SearchOptions()),
     "better-search": (Baseline, SearchOptions(titles=True, hybrid=True, current_only=True)),
     "better-search-rerank": (Baseline, BEST_SEARCH),
-    "planner": (PlannedAgent, BEST_SEARCH),
+    # The planner of milestone 5, plus Python and follow-ups from milestone 6.
+    "agent": (PlannedAgent, BEST_SEARCH),
 }
 
 
@@ -185,7 +186,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true", help="run only the small subset")
     parser.add_argument("--dataset", choices=["golden_v1", "conversation_v1"], default="golden_v1")
-    parser.add_argument("--system", choices=SYSTEMS, default="planner")
+    parser.add_argument("--system", choices=SYSTEMS, default="agent")
     parser.add_argument("--use-cache", action="store_true", help="reuse saved model replies")
     # Most cases need four or five chat calls. The free tier allows about 15 a minute.
     parser.add_argument("--seconds-per-case", type=float, default=20)

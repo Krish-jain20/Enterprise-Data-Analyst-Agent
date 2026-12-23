@@ -36,7 +36,7 @@ seed: .env ## Load the Olist data and create the synthetic refunds and documents
 # The results file records the exact code version. "-dirty" means uncommitted changes.
 EVAL = GIT_SHA=$$(git describe --always --dirty --exclude '*') $(RUN_TOOL) --user "$$(id -u):$$(id -g)" eval
 # Or baseline, better-search, better-search-rerank: make eval SYSTEM=baseline
-SYSTEM = planner
+SYSTEM = agent
 # Or conversation_v1, the follow-up and multi-part questions
 DATASET = golden_v1
 

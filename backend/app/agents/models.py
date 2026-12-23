@@ -32,12 +32,24 @@ class QueryRun(BaseModel):
     error: str | None = None
 
 
+class ProgramRun(BaseModel):
+    """One Python program that a model wrote. It has either an output or an error."""
+
+    code: str
+    attempt: int
+    output: str | None = None
+    error: str | None = None
+
+
 class Answer(BaseModel):
     behaviour: Behaviour
     text: str
     sql: str | None = None
     # Every query the planner ran, with the failed ones. The baseline leaves this empty.
     queries: list[QueryRun] = []
+    programs: list[ProgramRun] = []
+    # The full question we answered, if the user's own words needed the chat to make sense.
+    rewritten_question: str | None = None
     citations: list[DocumentPage] = []
     # The pages that search returned, whether or not the answer used them.
     retrieved: list[DocumentPage] = []

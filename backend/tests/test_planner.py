@@ -8,8 +8,8 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from app.agents.baseline import AnswerDraft
-from app.agents.models import Answer, DocumentPage
-from app.agents.planner import MAX_STEPS, Plan, PlannedAgent, Query, Step
+from app.agents.models import Answer, DocumentPage, Turn
+from app.agents.planner import MAX_STEPS, FullQuestion, Plan, PlannedAgent, Program, Query, Step
 from app.gateway.gateway import Reply
 from app.retrieval.search import DocumentSearch
 from app.settings import Settings
@@ -20,15 +20,20 @@ GOOD = "SELECT count(*) AS states FROM states"
 BAD = "SELECT nonsense"
 SEARCH = Step(tool="search_documents", task="refund")
 QUERY = Step(tool="query_database", task="count the states")
+CALCULATE = Step(tool="calculate", task="double the number of states")
+DOUBLE = "print(results[0][0]['states'] * 2)"
 
 
 class ScriptedGateway(FakeGateway):
-    """Returns the given plan, then the given queries in order."""
+    """Returns the given plan, then the given queries and programs in order."""
 
-    def __init__(self, steps: list[Step], queries: list[str]) -> None:
+    def __init__(
+        self, steps: list[Step], queries: list[str], programs: list[str] | None = None
+    ) -> None:
         super().__init__()
         self.plan = Plan(steps=steps)
         self.queries = list(queries)
+        self.programs = list(programs or [])
         self.purposes: list[str] = []
 
     async def generate[Output: BaseModel](
@@ -39,18 +44,27 @@ class ScriptedGateway(FakeGateway):
         output: Any = self.plan
         if output_type is Query:
             output = Query(sql=self.queries.pop(0))
+        elif output_type is Program:
+            output = Program(code=self.programs.pop(0))
+        elif output_type is FullQuestion:
+            output = FullQuestion(question="Why did refunds rise in the south?")
         elif output_type is AnswerDraft:
             pages = [DocumentPage(id="refunds", page=2)]
             output = AnswerDraft(behaviour="answer", text="27 states.", citations=pages)
         return Reply(output=output, cost_usd=0.5, cached=False)
 
 
-def ask(settings: Settings, gateway: ScriptedGateway) -> Answer:  # noqa: F811
+def ask(
+    settings: Settings,  # noqa: F811
+    gateway: ScriptedGateway,
+    history: list[Turn] | None = None,
+) -> Answer:
     async def run() -> Answer:
         search = DocumentSearch(settings.qdrant_url, gateway, collection="test_planner")
         await search.rebuild([make_chunk("lost", "a parcel"), make_chunk("refunds", "a refund")])
         try:
-            return await PlannedAgent(settings, gateway, search).answer("Why?", "analyst_north")
+            agent = PlannedAgent(settings, gateway, search)
+            return await agent.answer("Why?", "analyst_north", history)
         finally:
             await search.close()
 
@@ -156,3 +170,51 @@ def test_a_database_that_is_down_is_not_a_broken_query(seeded: Settings) -> None
 def test_an_invalid_plan_is_refused(plan: dict[str, Any]) -> None:
     with pytest.raises(ValidationError):
         Plan.model_validate(plan)
+
+
+def test_a_program_uses_the_query_results(seeded: Settings) -> None:  # noqa: F811
+    gateway = ScriptedGateway([QUERY, CALCULATE], [GOOD], [DOUBLE])
+
+    answer = ask(seeded, gateway)
+
+    assert gateway.purposes == ["plan", "sql", "python", "answer"]
+    assert answer.programs[0].output == "54"
+    assert "Program output:\n54" in gateway.messages[-1]
+
+
+def test_exact_decimals_are_numbers_in_a_program(seeded: Settings) -> None:  # noqa: F811
+    query = "SELECT 2.50 AS price, date '2018-03-01' AS day"
+    program = "print(results[0][0]['price'] * 2, results[0][0]['day'])"
+
+    answer = ask(seeded, ScriptedGateway([QUERY, CALCULATE], [query], [program]))
+
+    assert answer.programs[0].output == "5.0 2018-03-01"
+
+
+def test_a_broken_program_is_repaired(seeded: Settings) -> None:  # noqa: F811
+    gateway = ScriptedGateway([QUERY, CALCULATE], [GOOD], ["print(1 / 0)", DOUBLE])
+
+    answer = ask(seeded, gateway)
+
+    assert [(run.attempt, run.output) for run in answer.programs] == [(1, None), (2, "54")]
+    assert "ZeroDivisionError" in gateway.messages[3]
+
+
+def test_a_follow_up_is_rewritten_with_the_chat(seeded: Settings) -> None:  # noqa: F811
+    gateway = ScriptedGateway([QUERY], [GOOD])
+    history = [Turn(question="Why did refunds rise in the north?", answer="A new policy.")]
+
+    answer = ask(seeded, gateway, history)
+
+    assert gateway.purposes == ["rewrite", "plan", "sql", "answer"]
+    assert "refunds rise in the north" in gateway.messages[0]
+    # Every later step sees the full question.
+    assert all("Why did refunds rise in the south?" in m for m in gateway.messages[1:])
+    assert answer.rewritten_question == "Why did refunds rise in the south?"
+
+
+def test_a_first_question_is_not_rewritten(seeded: Settings) -> None:  # noqa: F811
+    gateway = ScriptedGateway([QUERY], [GOOD])
+
+    assert ask(seeded, gateway).rewritten_question is None
+    assert "rewrite" not in gateway.purposes
