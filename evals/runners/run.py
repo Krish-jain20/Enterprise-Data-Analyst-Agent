@@ -33,7 +33,7 @@ from evals.runners.metrics import CaseResult, Metrics, Score, compute_metrics
 EVALS = Path(__file__).parents[1]
 DATASETS = EVALS / "datasets"
 DATASET = DATASETS / "golden_v1.jsonl"
-DATASET_NAMES = ["golden_v1", "conversation_v1", "calculation_v1"]
+DATASET_NAMES = ["golden_v1", "conversation_v1", "calculation_v1", "refusal_v1"]
 CASE_TIMEOUT_SECONDS = 180
 
 BEST_SEARCH = SearchOptions(titles=True, hybrid=True, current_only=True, rerank=True)

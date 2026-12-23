@@ -24,3 +24,7 @@ The owner approved both. The saved answers of the baseline and of every later ve
 ## calculation_v1, 2026-12-23
 - 3 new dev questions that need more than a sum or a percentage, to test whether the Python step helps. Waiting for the owner's review.
 - They were written before any system answered them. Expected numbers were calculated twice, in SQL and in Python, with the same result.
+
+## refusal_v1, 2026-12-23
+- 10 new dev questions: 5 where the system should ask, and 5 where it should say "not enough evidence". Waiting for the owner's review.
+- Written before the answer rules of milestone 7. They are not run until those rules are final, so the rules cannot be tuned towards them.
