@@ -175,10 +175,16 @@ Record choices and things that did not work. This is interview material.
 
 ## 2026-12-23, No separate step to split questions
 - Problem: the roadmap has a step that splits a question with several parts.
-- Choice and why: the planner already does it, because it can plan steps for each part. In the "before" run it failed only 1 of 5 multi-part questions. A splitter would add a model call to every question. We added one rule to the planner's prompt instead, and the score stayed the same.
+- Choice and why: the planner already does it, because it can plan steps for each part. In the "before" run it failed only 1 of 5 multi-part questions. A splitter would add a model call to every question. We added one rule to the planner's prompt instead. That did not help: 1 of 5 failed right after the change, and 2 of 5 with the final code, which could be chance.
 - What would change our mind: multi-part questions that need separate answers or different behaviour for each part.
 
 ## 2026-12-23, Rewrite a question only when there is a chat
 - Problem: "And for the south?" means nothing without the question before it.
 - Choice and why: one extra model call turns it into a full question, and every later step uses that. A first question skips this call. The full question is saved with the answer, so a wrong rewrite is easy to see.
 - What would change our mind: long chats, where the whole history no longer fits.
+
+## 2026-12-23, Keep the Python step, although the main score does not show a gain
+- Problem: we remove what does not help. In the 50 questions, Python ran for only one question, and that one did not need it.
+- Choice and why: keep it for now. The 50 questions contain nothing that is hard in SQL, so they cannot show its value. On 3 questions made for it, passes went from 2 to 3. It costs nothing when it is not used.
+- Measured effect: 20 and 22 passes in two runs of the same code, against 23 for the planner without Python. The two runs differ from each other on 9 questions, so this is not proof that it hurts.
+- What would change our mind: repeated runs (milestone 11) where the planner without Python scores better.

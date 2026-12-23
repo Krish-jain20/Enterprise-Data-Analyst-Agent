@@ -2,17 +2,19 @@
 
 An employee asks a business question in plain English. The system answers from the company's SQL database and documents, and shows proof for every claim. If the evidence is weak, it asks a clarifying question or says "not enough evidence".
 
-**Status: in development.** A planner chooses between database queries and document search, and repairs broken queries (milestone 5). Safe calculations and the answer checker come next. Progress is in [docs/PROGRESS.md](docs/PROGRESS.md).
+**Status: in development.** A planner chooses between database queries, document search and small Python programs in a locked container, and it understands follow-up questions (milestone 6). The answer checker comes next. Progress is in [docs/PROGRESS.md](docs/PROGRESS.md).
 
-**Results** on the 50 dev questions, one run each:
+**Results** on the 50 dev questions:
 
 | Version | Pass | Fail | Not graded yet | Expected documents cited |
 |---|---|---|---|---|
-| [Baseline](evals/results/2026-12-22T233314Z-011863c-baseline-rescored.json) | 20 | 22 | 8 | 15/22 |
-| [Better search](evals/results/2026-12-23T001108Z-8dd232b-better-search-rerank.json) | 21 | 18 | 11 | 20/22 |
-| [Planner](evals/results/2026-12-23T053737Z-b60faf1-planner.json) | 23 | 18 | 9 | 20/22 |
+| [Baseline](evals/results/2026-12-23T060429Z-2580f4e-baseline-rescored.json) | 20 | 22 | 8 | 15/22 |
+| [Better search](evals/results/2026-12-23T060447Z-2580f4e-better-search-rerank-rescored.json) | 21 | 17 | 12 | 20/22 |
+| [Planner](evals/results/2026-12-23T060457Z-2580f4e-planner-rescored.json) | 23 | 17 | 10 | 20/22 |
+| [Agent, run 1](evals/results/2026-12-23T080602Z-1098108-agent.json) | 20 | 21 | 9 | 19/22 |
+| [Agent, run 2, same code](evals/results/2026-12-23T082424Z-f80f6f7-agent.json) | 22 | 18 | 10 | 20/22 |
 
-"Not graded yet" means the code checks passed but the wording still needs a judge. The differences in passes are too small to call an improvement from one run.
+"Not graded yet" means the code checks passed but the wording still needs a judge. Running the same code twice changed the verdict of 9 of 50 questions, so these differences in passes are not proof of an improvement.
 
 ## Run it
 

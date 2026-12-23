@@ -11,7 +11,7 @@ One milestone at a time. A milestone is done only when its proof exists.
 | 3 | Index the documents in `make seed`. Thin LLM gateway (one provider, timeout, cost log, response cache) and the read-only database role. Then the **baseline:** one LLM call with simple vector search and basic SQL | Baseline scores saved. Never overwrite this file. The baseline stays runnable |
 | 4 | Hybrid search, reranking, metadata filters, parent-child chunks | Recall@5, precision@5, MRR for each step, with added latency |
 | 5 | LangGraph planner, structured outputs, step limits, SQL self-correction | Invalid outputs caught; failed queries recovered |
-| 6 | Python sandbox, query rewriting, question splitting | Multi-part score; sandbox escape tests blocked |
+| 6 | Python sandbox, query rewriting, multi-part questions in the planner | Multi-part score; sandbox escape tests blocked |
 | 7 | Verifier, citations, abstention, clarifying questions | Faithfulness, abstention and clarification rates |
 | 8 | First UI: Ask page with streaming, evidence panel and proof page | A full question answered in the browser |
 
