@@ -21,6 +21,8 @@ EMBEDDING_MODEL = "gemini/gemini-embedding-001"
 EMBEDDING_SIZE = 768
 TIMEOUT_SECONDS = 60
 RETRY_WAITS_SECONDS = (2, 8, 20)
+# How often we ask when the reply does not have the right shape.
+REPLY_ATTEMPTS = 2
 # Problems on the provider's side that often go away. Anything else fails at once.
 TEMPORARY_ERRORS = (
     litellm.exceptions.APIConnectionError,
@@ -68,6 +70,23 @@ class Gateway:
             output = output_type.model_validate_json(saved["content"])
             return Reply(output=output, cost_usd=saved["cost_usd"], cached=True)
 
+        cost = 0.0
+        for attempt in range(1, REPLY_ATTEMPTS + 1):
+            content, call_cost = await self._chat(purpose, request, output_type)
+            cost += call_cost
+            try:
+                output = output_type.model_validate_json(content)
+            except ValueError:
+                logger.warning("%s: invalid answer, attempt %s", purpose, attempt)
+                continue
+            await self._write_cache(key, {"content": content, "cost_usd": cost})
+            return Reply(output=output, cost_usd=cost, cached=False)
+        raise GatewayError(f"{purpose}: the model returned an invalid answer")
+
+    async def _chat(
+        self, purpose: str, request: dict[str, Any], output_type: type[BaseModel]
+    ) -> tuple[str, float]:
+        """Return the text of the reply and its cost."""
         started = time.monotonic()
         response = await _call(
             purpose,
@@ -75,7 +94,6 @@ class Gateway:
                 **request, response_format=output_type, timeout=TIMEOUT_SECONDS
             ),
         )
-        content = response.choices[0].message.content or ""
         cost = _cost(response)
         _log(
             purpose,
@@ -86,12 +104,7 @@ class Gateway:
             tokens_out=response.usage.completion_tokens,
             cost_usd=cost,
         )
-        try:
-            output = output_type.model_validate_json(content)
-        except ValueError:
-            raise GatewayError(f"{purpose}: the model returned an invalid answer") from None
-        await self._write_cache(key, {"content": content, "cost_usd": cost})
-        return Reply(output=output, cost_usd=cost, cached=False)
+        return response.choices[0].message.content or "", cost
 
     async def embed(
         self, texts: list[str], task: Literal["RETRIEVAL_DOCUMENT", "RETRIEVAL_QUERY"]
