@@ -13,6 +13,7 @@ import psycopg
 import pytest
 
 from app.agents.models import Answer, DocumentPage, QueryRun, Role
+from app.gateway.gateway import DailyLimitError
 from app.settings import Settings
 from app.sql.connection import connect
 from evals.runners.cases import Case, read_cases
@@ -202,6 +203,14 @@ def test_a_crash_counts_as_a_failure_and_the_run_continues(db: psycopg.Connectio
         ("RuntimeError", "fail"),
         (None, "pass"),
     ]
+
+
+def test_the_daily_limit_stops_the_run(db: psycopg.Connection) -> None:
+    async def system(question: str, role: Role) -> Answer:
+        raise DailyLimitError("used up")
+
+    with pytest.raises(DailyLimitError):
+        asyncio.run(run_cases([make_case()], system, db))
 
 
 def test_rescoring_uses_the_new_question_and_the_old_answer(db: psycopg.Connection) -> None:

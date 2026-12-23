@@ -11,7 +11,7 @@ import pytest
 from pydantic import BaseModel
 
 from app.gateway import gateway as gateway_module
-from app.gateway.gateway import Gateway, GatewayError
+from app.gateway.gateway import DailyLimitError, Gateway, GatewayError
 from app.settings import Settings
 
 
@@ -176,3 +176,21 @@ def test_it_gives_up_after_the_last_retry(
     with pytest.raises(GatewayError, match="test: RateLimitError"):
         asyncio.run(ask_twice(f"{uuid4()}", use_cache=False))
     assert len(calls) == 3
+
+
+def test_the_daily_limit_is_not_tried_again(
+    model: FakeModel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = []
+
+    async def used_up(**request: Any) -> Any:
+        calls.append(1)
+        raise litellm.exceptions.RateLimitError(
+            "quotaId: GenerateRequestsPerDayPerProjectPerModel-FreeTier", "gemini", "model"
+        )
+
+    monkeypatch.setattr(litellm, "acompletion", used_up)
+
+    with pytest.raises(DailyLimitError):
+        asyncio.run(ask_twice(f"{uuid4()}", use_cache=False))
+    assert len(calls) == 1

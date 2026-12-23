@@ -15,7 +15,14 @@ from pydantic import BaseModel
 
 from app.agents.baseline import Baseline
 from app.agents.planner import PlannedAgent
-from app.gateway.gateway import CHAT_MODEL, EMBEDDING_MODEL, Gateway, GatewayError, has_api_key
+from app.gateway.gateway import (
+    CHAT_MODEL,
+    EMBEDDING_MODEL,
+    DailyLimitError,
+    Gateway,
+    GatewayError,
+    has_api_key,
+)
 from app.retrieval.search import DocumentSearch, SearchOptions
 from app.settings import Settings
 from app.sql.connection import connect_readonly
@@ -85,6 +92,8 @@ async def _run_case(case: Case, system: System, connection: psycopg.Connection) 
     try:
         async with asyncio.timeout(CASE_TIMEOUT_SECONDS):
             answer = await system(case.question, case.role)
+    except DailyLimitError:  # Not the system's fault, so do not score it. Stop the run.
+        raise
     except Exception as exception:  # One crash must not stop the run. It counts as a failure.
         error = str(exception) if isinstance(exception, GatewayError) else type(exception).__name__
     seconds = round(time.monotonic() - started, 3)
@@ -212,16 +221,19 @@ def main() -> None:
         if old:
             results = rescore(old, cases, connection)
         else:
-            results = asyncio.run(
-                run_system(
-                    settings,
-                    options.system,
-                    cases,
-                    connection,
-                    options.use_cache,
-                    options.seconds_per_case,
+            try:
+                results = asyncio.run(
+                    run_system(
+                        settings,
+                        options.system,
+                        cases,
+                        connection,
+                        options.use_cache,
+                        options.seconds_per_case,
+                    )
                 )
-            )
+            except DailyLimitError as error:
+                sys.exit(f"{error}. Nothing was saved. Try again after the limit resets.")
 
     result = RunResult(
         config=config,

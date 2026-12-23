@@ -42,6 +42,10 @@ class GatewayError(Exception):
     """A model call failed. The message never contains the prompt or the key."""
 
 
+class DailyLimitError(GatewayError):
+    """The provider refuses all calls until tomorrow, so waiting a few seconds is useless."""
+
+
 class Reply[Output: BaseModel](BaseModel):
     output: Output
     cost_usd: float
@@ -170,6 +174,9 @@ async def _call(purpose: str, call: Callable[[], Awaitable[Any]]) -> Any:
         try:
             return await call()
         except Exception as error:
+            # Gemini names the limit in its message, for example GenerateRequestsPerDay...
+            if isinstance(error, litellm.exceptions.RateLimitError) and "PerDay" in str(error):
+                raise DailyLimitError(f"{purpose}: the daily limit is used up") from None
             if wait is None or not isinstance(error, TEMPORARY_ERRORS):
                 raise GatewayError(f"{purpose}: {type(error).__name__}") from None
             logger.warning("%s: %s, trying again in %ss", purpose, type(error).__name__, wait)
