@@ -11,3 +11,8 @@ Scores from different versions of the file are not comparable. Each results file
 The owner approved both. The baseline's saved answers were graded again, and the first results file is kept.
 - `document-01`: also accepts "not", because "they do not get the freight back" is correct.
 - `sql-document-09`: also accepts the incident note as proof, because page 1 gives the same ban date.
+
+## golden_v1, 2026-12-23, two checks corrected
+The owner approved both. The saved answers of the baseline and of every later version were graded again, and the old results files are kept.
+- `conflict-04`: also accepts "a photo", because "send a photo of the item and the box together" is correct.
+- All questions about rates: 0.0673 is accepted as 6.7%. This is a change in `grade.py`, not in the questions.

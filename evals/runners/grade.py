@@ -62,6 +62,8 @@ def has_fact(text: str, fact: int | float | list[str]) -> bool:
     numbers = [float(n.replace(",", "")) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text)]
     if isinstance(fact, int):
         return fact in numbers
+    # A rate may be written as 0.067 or as 6.7%.
+    numbers += [100 * n for n in numbers if n < 1]
     # Accept extra decimals, or rounding that changes the value by at most 0.5%.
     return any(_rounds_to(n, fact) or abs(n - fact) <= 0.005 * abs(fact) for n in numbers)
 
