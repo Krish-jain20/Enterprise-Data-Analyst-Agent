@@ -2,7 +2,7 @@
 
 An employee asks a business question in plain English. The system answers from the company's SQL database and documents, and shows proof for every claim. If the evidence is weak, it asks a clarifying question or says "not enough evidence".
 
-**Status: in development.** It answers questions with a simple pipeline and improved document search (milestone 4). The full agent system comes next. Progress is in [docs/PROGRESS.md](docs/PROGRESS.md).
+**Status: in development.** A planner chooses between database queries and document search, and repairs broken queries (milestone 5). Safe calculations and the answer checker come next. Progress is in [docs/PROGRESS.md](docs/PROGRESS.md).
 
 **Results** on the 50 dev questions, one run each:
 
@@ -10,8 +10,9 @@ An employee asks a business question in plain English. The system answers from t
 |---|---|---|---|---|
 | [Baseline](evals/results/2026-12-22T233314Z-011863c-baseline-rescored.json) | 20 | 22 | 8 | 15/22 |
 | [Better search](evals/results/2026-12-23T001108Z-8dd232b-better-search-rerank.json) | 21 | 18 | 11 | 20/22 |
+| [Planner](evals/results/2026-12-23T053737Z-b60faf1-planner.json) | 23 | 18 | 9 | 20/22 |
 
-"Not graded yet" means the code checks passed but the wording still needs a judge. The difference in passes is too small to call an improvement from one run.
+"Not graded yet" means the code checks passed but the wording still needs a judge. The differences in passes are too small to call an improvement from one run.
 
 ## Run it
 
@@ -33,7 +34,7 @@ The first run takes a few minutes because it downloads the images. Then open htt
 |---|---|
 | `make up` | Start everything and wait until it is healthy |
 | `make seed` | Load the Olist data and create the synthetic refunds and documents |
-| `make eval` | Run every dev question and save the scores in `evals/results/`. Takes about 11 minutes, because the free tier limits calls per minute |
+| `make eval` | Run every dev question and save the scores in `evals/results/`. Takes about 20 minutes and 200 of Gemini's 500 free calls a day, because the free tier limits calls per minute |
 | `make eval-smoke` | Run a small, fast subset of the questions |
 | `make eval-retrieval` | Measure document search alone, one improvement at a time |
 | `make rescore FILE=...` | Grade the answers in a results file again, with no AI calls |

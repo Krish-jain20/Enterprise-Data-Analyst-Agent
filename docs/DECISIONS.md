@@ -137,3 +137,25 @@ Record choices and things that did not work. This is interview material.
 ## 2026-12-23, Our own word vectors for hybrid search
 - Problem: Qdrant's ready-made word search needs another library and a model download.
 - Choice and why: BM25 is about 20 lines, needs no new library and is easy to explain. Qdrant adds the word rarity and merges the two rankings.
+
+## 2026-12-23, Use a planner that chooses the tools
+- Problem: one fixed path (search, query, answer) skipped the database for 6 of the 10 questions that need data and documents.
+- Options: a better prompt for the fixed path, or a planner that lists the steps first.
+- Choice and why: a planner in LangGraph. The steps can be shown to the user, and later agents (Python, verifier) are new nodes in the same graph.
+- Measured effect: `evals/results/2026-12-23T053737Z-b60faf1-planner.json`. All 10 of those questions now query the database. Passes went from 21 to 23, which could be chance, and failures stayed at 18. The cost of a run rose from $0.097 to $0.136.
+- What would change our mind: repeated runs (milestone 11) that show no gain in correct answers.
+
+## 2026-12-23, Retries count as steps
+- Problem: a repair loop could run for a long time and use up the free calls.
+- Choice and why: every search, query and retry counts towards 8 steps, and one query gets at most two retries. After that the system answers with the evidence it has.
+- What would change our mind: real questions that need more than 8 steps.
+
+## 2026-12-23, Repair only queries that PostgreSQL refuses
+- Problem: a query can be broken, or it can run and give a wrong number.
+- Choice and why: only an error starts a repair, because the message says what to fix. Wrong numbers need other checks, which arrive in milestone 10. If the database cannot be reached, the system stops, because a new query cannot fix that.
+- What would change our mind: milestone 10 results.
+
+## 2026-12-23, A run stops when the daily limit is used up
+- Problem: Gemini allows 500 free calls a day. Refused calls were counted as wrong answers.
+- Choice and why: stop at once and save nothing, so a results file never mixes real answers with refused calls.
+- What would change our mind: a paid plan.

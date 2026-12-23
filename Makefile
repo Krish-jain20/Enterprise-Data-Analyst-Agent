@@ -35,8 +35,8 @@ seed: .env ## Load the Olist data and create the synthetic refunds and documents
 
 # The results file records the exact code version. "-dirty" means uncommitted changes.
 EVAL = GIT_SHA=$$(git describe --always --dirty --exclude '*') $(RUN_TOOL) --user "$$(id -u):$$(id -g)" eval
-# Or baseline, or better-search: make eval SYSTEM=baseline
-SYSTEM = better-search-rerank
+# Or baseline, better-search, better-search-rerank: make eval SYSTEM=baseline
+SYSTEM = planner
 
 eval: .env ## Run every dev question and save the scores (about 11 minutes, uses your AI key)
 	$(EVAL) run --system $(SYSTEM)
