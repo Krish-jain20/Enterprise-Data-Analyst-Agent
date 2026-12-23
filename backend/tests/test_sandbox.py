@@ -1,23 +1,22 @@
 """Tries to break out of the real sandbox container."""
 
 import asyncio
-from typing import Any
 
 import pytest
 
-from app.python.execute import ProgramResult, execute_python
+from app.python.execute import ProgramResult, Rows, execute_python
 from app.settings import Settings
 
 
-def run(code: str, results: list[list[dict[str, Any]]] | None = None) -> ProgramResult:
-    return asyncio.run(execute_python(Settings.from_env(), code, results or []))
+def run(code: str, **data: Rows) -> ProgramResult:
+    return asyncio.run(execute_python(Settings.from_env(), code, data))
 
 
 def test_it_calculates_with_the_query_results() -> None:
     rows = [{"month": "2018-03", "refunds": 295}, {"month": "2018-02", "refunds": 247}]
-    code = "a, b = (row['refunds'] for row in results[0])\nprint(round(100 * (a - b) / b, 1))"
+    code = "a, b = (row['refunds'] for row in rows_1)\nprint(round(100 * (a - b) / b, 1))"
 
-    assert run(code, [rows]) == ProgramResult(output="19.4", error=None)
+    assert run(code, rows_1=rows) == ProgramResult(output="19.4", error=None)
 
 
 def test_a_broken_program_gives_its_error() -> None:

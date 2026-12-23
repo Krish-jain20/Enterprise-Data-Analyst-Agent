@@ -16,7 +16,7 @@ from app.agents.baseline import ANSWER_PROMPT, PASSAGES, AnswerDraft
 from app.agents.context import PROMPTS, USERS, format_passages, format_result, read_schema
 from app.agents.models import Answer, DocumentPage, ProgramRun, QueryRun, Role, Turn
 from app.gateway.gateway import Gateway
-from app.python.execute import execute_python
+from app.python.execute import Rows, execute_python, to_rows
 from app.retrieval.chunks import Chunk
 from app.retrieval.search import DocumentSearch, SearchOptions
 from app.settings import Settings
@@ -67,7 +67,7 @@ class State(BaseModel):
     passages: list[Chunk] = []
     queries: list[QueryRun] = []
     # The rows of every query that worked, for the Python programs.
-    results: list[list[dict[str, Any]]] = []
+    results: list[Rows] = []
     programs: list[ProgramRun] = []
     draft: AnswerDraft | None = None
     cost_usd: float = 0
@@ -169,7 +169,9 @@ class PlannedAgent:
             f"Task: {state.todo[0].task}\n\n{_describe_evidence(state)}",
             Query,
         )
-        run, rows = await self._run(reply.output.sql, attempt=_next_attempt(state.queries))
+        # The first query that works gives the variable rows_1, the next one rows_2, and so on.
+        name = f"rows_{len(state.results) + 1}"
+        run, rows = await self._run(reply.output.sql, _next_attempt(state.queries), name)
         return {
             "todo": _remaining_steps(state, run),
             "steps_taken": state.steps_taken + 1,
@@ -187,7 +189,8 @@ class PlannedAgent:
             Program,
         )
         code = reply.output.code
-        result = await execute_python(self._settings, code, state.results)
+        data = {f"rows_{number}": rows for number, rows in enumerate(state.results, start=1)}
+        result = await execute_python(self._settings, code, data)
         run = ProgramRun(
             code=code,
             attempt=_next_attempt(state.programs),
@@ -210,12 +213,12 @@ class PlannedAgent:
         )
         return {"draft": reply.output, **_add_cost(state, reply.cost_usd, reply.cached)}
 
-    async def _run(self, sql: str, attempt: int) -> tuple[QueryRun, list[dict[str, Any]]]:
+    async def _run(self, sql: str, attempt: int, name: str) -> tuple[QueryRun, Rows]:
         try:
             result = await execute_readonly(self._settings, sql, PROGRAM_ROWS)
-            rows = [dict(zip(result.columns, row, strict=True)) for row in result.rows]
+            rows = to_rows(result.columns, result.rows)
             # A sample keeps the model from copying numbers into its program.
-            sample = f"{format_result(result, SAMPLE_ROWS)}\n({len(rows)} rows in `results`)"
+            sample = f"{name}[:{SAMPLE_ROWS}] == {rows[:SAMPLE_ROWS]}\nlen({name}) == {len(rows)}"
             if result.truncated:
                 sample += f"\nThe query found more than {PROGRAM_ROWS} rows. The rest is missing."
             text = format_result(result)

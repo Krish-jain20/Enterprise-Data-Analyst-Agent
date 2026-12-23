@@ -21,7 +21,7 @@ BAD = "SELECT nonsense"
 SEARCH = Step(tool="search_documents", task="refund")
 QUERY = Step(tool="query_database", task="count the states")
 CALCULATE = Step(tool="calculate", task="double the number of states")
-DOUBLE = "print(results[0][0]['states'] * 2)"
+DOUBLE = "print(rows_1[0]['states'] * 2)"
 
 
 class ScriptedGateway(FakeGateway):
@@ -184,7 +184,7 @@ def test_a_program_uses_the_query_results(seeded: Settings) -> None:  # noqa: F8
 
 def test_exact_decimals_are_numbers_in_a_program(seeded: Settings) -> None:  # noqa: F811
     query = "SELECT 2.50 AS price, date '2018-03-01' AS day"
-    program = "print(results[0][0]['price'] * 2, results[0][0]['day'])"
+    program = "print(rows_1[0]['price'] * 2, rows_1[0]['day'])"
 
     answer = ask(seeded, ScriptedGateway([QUERY, CALCULATE], [query], [program]))
 
@@ -195,15 +195,16 @@ def test_a_program_gets_every_row_but_the_model_sees_a_sample(
     seeded: Settings,  # noqa: F811
 ) -> None:
     query = "SELECT n FROM generate_series(1, 1000) AS n ORDER BY n"
-    program = "print(sum(row['n'] for row in results[0]))"
+    program = "print(sum(row['n'] for row in rows_1))"
     gateway = ScriptedGateway([QUERY, CALCULATE], [query], [program])
 
     answer = ask(seeded, gateway)
 
     assert answer.programs[0].output == "500500"
     seen = gateway.messages[2]
-    assert "\n5\n(more rows were cut off)\n(1000 rows in `results`)" in seen
-    assert "\n6\n" not in seen
+    assert "rows_1[:5] == [{'n': 1}, {'n': 2}, {'n': 3}, {'n': 4}, {'n': 5}]" in seen
+    assert "len(rows_1) == 1000" in seen
+    assert "6" not in seen.partition("Query result")[2]
 
 
 def test_a_broken_program_is_repaired(seeded: Settings) -> None:  # noqa: F811

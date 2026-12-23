@@ -1,7 +1,7 @@
 """Runs small Python programs that a model wrote. This is the only code in the sandbox container.
 
 The container has no network, no secrets and a read-only disk. See docker-compose.yml.
-The app talks to it through a socket file: it sends {"code", "results"}
+The app talks to it through a socket file: it sends {"code", "data"}
 and gets {"output", "error"}.
 """
 
@@ -23,11 +23,11 @@ SECONDS = 5
 MEMORY_BYTES = 256 * 1024 * 1024
 OUTPUT_BYTES = 20_000
 
-# Gives the program its data in a variable called `results`.
+# Every key in `data` becomes a variable in the program.
 START = """
 import json, sys
 request = json.load(sys.stdin)
-exec(compile(request["code"], "program", "exec"), {"results": request["results"]})
+exec(compile(request["code"], "program", "exec"), request["data"])
 """
 
 
