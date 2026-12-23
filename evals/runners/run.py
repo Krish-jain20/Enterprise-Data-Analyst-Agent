@@ -169,7 +169,7 @@ async def run_system(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true", help="run only the small subset")
-    parser.add_argument("--system", choices=SYSTEMS, default="better-search")
+    parser.add_argument("--system", choices=SYSTEMS, default="better-search-rerank")
     parser.add_argument("--use-cache", action="store_true", help="reuse saved model replies")
     # At most three chat calls per case. 13 seconds keeps a run under 15 calls a minute.
     parser.add_argument("--seconds-per-case", type=float, default=13)

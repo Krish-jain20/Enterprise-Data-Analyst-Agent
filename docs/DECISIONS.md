@@ -114,3 +114,26 @@ Record choices and things that did not work. This is interview material.
 ## 2026-12-22, Cached replies do not count as fast or free
 - Problem: a cache would make speed and cost look better than they are.
 - Choice and why: `make eval` ignores saved chat replies. If a run does use them, it reports the number of cached calls, the original cost and no timing.
+
+## 2026-12-23, Search improvements: what stayed and what went
+- Problem: the baseline found 23 of 25 expected pages, but the expected page was first for only 12.
+- Options tested: document titles in each chunk, hybrid search (meaning plus exact words), current versions only, whole pages instead of chunks, and reranking.
+- Choice and why: keep all except whole pages. Whole pages left the ranking the same (MRR 0.83 before, 0.82 after), so the code was removed. We did not test whether they help the wording of answers.
+- Titles alone lowered recall from 23 to 21, because monthly reviews crowded out other documents. They stay because removing them from the combined search lowers recall from 25 to 22.
+- Measured effect: `evals/results/2026-12-22T235901Z-8dd232b-retrieval.json`, with whole pages `2026-12-22T235202Z-b74e88c-retrieval.json`, and with one part removed `2026-12-22T235633Z-c93ef4e-retrieval-without-one.json`.
+- What would change our mind: worse results on the held-out questions.
+
+## 2026-12-23, Keep reranking, for now
+- Problem: reranking adds a model call to every question.
+- Choice and why: it puts the expected page first for 24 of 25 questions instead of 17. It adds about 0.9 seconds to search and raises the cost of a full run from $0.069 to $0.097.
+- Measured effect: in the full test, failures went from 19 to 18, which could be chance. So better ranking is proven, but better answers are not.
+- What would change our mind: repeated runs (milestone 11) that show no gain in answers.
+
+## 2026-12-23, Rerank with Gemini, not with a local model
+- Options: a small local reranking model, or the chat model we already use.
+- Choice and why: the chat model needs no download and no new library.
+- What would change our mind: a need for faster or cheaper reranking.
+
+## 2026-12-23, Our own word vectors for hybrid search
+- Problem: Qdrant's ready-made word search needs another library and a model download.
+- Choice and why: BM25 is about 20 lines, needs no new library and is easy to explain. Qdrant adds the word rarity and merges the two rankings.

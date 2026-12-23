@@ -1,0 +1,3783 @@
+{
+ "config": "retrieval",
+ "models": [
+  "gemini/gemini-embedding-001",
+  "gemini/gemini-3.5-flash-lite"
+ ],
+ "started_at": "2026-12-22T23:59:01.779004Z",
+ "git_sha": "8dd232b",
+ "dataset": "golden_v1.jsonl",
+ "dataset_sha256": "de9637e62e0dff6ff6115594ec1d1a1f9d3dc0349785a1e7e10a5b690e52040b",
+ "steps": [
+  {
+   "name": "baseline",
+   "options": {
+    "titles": false,
+    "hybrid": false,
+    "current_only": false,
+    "rerank": false
+   },
+   "recall_at_5": {
+    "count": 23,
+    "total": 25,
+    "rate": 0.92
+   },
+   "precision_at_5": {
+    "count": 23,
+    "total": 125,
+    "rate": 0.184
+   },
+   "mrr": 0.6287,
+   "first_place": {
+    "count": 12,
+    "total": 25,
+    "rate": 0.48
+   },
+   "seconds_p50": 0.252,
+   "total_cost_usd": 0.0000585,
+   "cases": [
+    {
+     "case_id": "document-01",
+     "found": [
+      {
+       "id": "damage-claims-v1",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v1",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 2
+      }
+     ],
+     "rank": 5,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.633
+    },
+    {
+     "case_id": "document-02",
+     "found": [
+      {
+       "id": "packaging-standard-v2",
+       "page": 1
+      },
+      {
+       "id": "packaging-standard-v1",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v1",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v2",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.274
+    },
+    {
+     "case_id": "document-03",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v1",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v1",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.239
+    },
+    {
+     "case_id": "document-04",
+     "found": [
+      {
+       "id": "shipping-policy-v1",
+       "page": 2
+      },
+      {
+       "id": "shipping-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v1",
+       "page": 1
+      },
+      {
+       "id": "shipping-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.245
+    },
+    {
+     "case_id": "document-05",
+     "found": [
+      {
+       "id": "damage-claims-v1",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v2",
+       "page": 1
+      },
+      {
+       "id": "shipping-policy-v1",
+       "page": 2
+      },
+      {
+       "id": "shipping-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "incident-2018-05-bahia-depot",
+       "page": 1
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.227
+    },
+    {
+     "case_id": "document-06",
+     "found": [
+      {
+       "id": "privacy-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-05",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.245
+    },
+    {
+     "case_id": "document-07",
+     "found": [
+      {
+       "id": "incident-2018-04-payment-delay",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.25
+    },
+    {
+     "case_id": "document-08",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-08",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-07",
+       "page": 2
+      },
+      {
+       "id": "metric-glossary-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-12",
+       "page": 2
+      }
+     ],
+     "rank": null,
+     "expected": 1,
+     "expected_found": 0,
+     "seconds": 0.266
+    },
+    {
+     "case_id": "sql-document-01",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-03",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-08",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-07",
+       "page": 2
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.512
+    },
+    {
+     "case_id": "sql-document-02",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-07",
+       "page": 2
+      },
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      }
+     ],
+     "rank": 5,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.284
+    },
+    {
+     "case_id": "sql-document-03",
+     "found": [
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-11",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-08",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-12",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-08",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.255
+    },
+    {
+     "case_id": "sql-document-04",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-02",
+       "page": 2
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 1
+      }
+     ],
+     "rank": 5,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.259
+    },
+    {
+     "case_id": "sql-document-05",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-01",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-05",
+       "page": 2
+      },
+      {
+       "id": "incident-2018-05-bahia-depot",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-08",
+       "page": 2
+      }
+     ],
+     "rank": 4,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.232
+    },
+    {
+     "case_id": "sql-document-06",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-08",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.267
+    },
+    {
+     "case_id": "sql-document-07",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 2
+      }
+     ],
+     "rank": 3,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.248
+    },
+    {
+     "case_id": "sql-document-08",
+     "found": [
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-02",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.254
+    },
+    {
+     "case_id": "sql-document-09",
+     "found": [
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 2
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.251
+    },
+    {
+     "case_id": "sql-document-10",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-07",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.256
+    },
+    {
+     "case_id": "no-answer-01",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-08",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": null,
+     "expected": 1,
+     "expected_found": 0,
+     "seconds": 0.247
+    },
+    {
+     "case_id": "no-answer-02",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "metric-glossary-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-01",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-01",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-05",
+       "page": 2
+      }
+     ],
+     "rank": 3,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.244
+    },
+    {
+     "case_id": "no-answer-03",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-08",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-08",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      }
+     ],
+     "rank": 5,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.256
+    },
+    {
+     "case_id": "conflict-01",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.246
+    },
+    {
+     "case_id": "conflict-02",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.248
+    },
+    {
+     "case_id": "conflict-03",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.252
+    },
+    {
+     "case_id": "conflict-04",
+     "found": [
+      {
+       "id": "damage-claims-v1",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.253
+    }
+   ]
+  },
+  {
+   "name": "+ titles",
+   "options": {
+    "titles": true,
+    "hybrid": false,
+    "current_only": false,
+    "rerank": false
+   },
+   "recall_at_5": {
+    "count": 21,
+    "total": 25,
+    "rate": 0.84
+   },
+   "precision_at_5": {
+    "count": 21,
+    "total": 125,
+    "rate": 0.168
+   },
+   "mrr": 0.71,
+   "first_place": {
+    "count": 15,
+    "total": 25,
+    "rate": 0.6
+   },
+   "seconds_p50": 0.246,
+   "total_cost_usd": 0.0000585,
+   "cases": [
+    {
+     "case_id": "document-01",
+     "found": [
+      {
+       "id": "refund-policy-v1",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.244
+    },
+    {
+     "case_id": "document-02",
+     "found": [
+      {
+       "id": "packaging-standard-v2",
+       "page": 1
+      },
+      {
+       "id": "packaging-standard-v1",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v1",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.253
+    },
+    {
+     "case_id": "document-03",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v1",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v1",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.232
+    },
+    {
+     "case_id": "document-04",
+     "found": [
+      {
+       "id": "shipping-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "shipping-policy-v1",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v1",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.27
+    },
+    {
+     "case_id": "document-05",
+     "found": [
+      {
+       "id": "damage-claims-v1",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v2",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v1",
+       "page": 1
+      },
+      {
+       "id": "incident-2018-05-bahia-depot",
+       "page": 1
+      },
+      {
+       "id": "shipping-policy-v2",
+       "page": 2
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.243
+    },
+    {
+     "case_id": "document-06",
+     "found": [
+      {
+       "id": "privacy-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.24
+    },
+    {
+     "case_id": "document-07",
+     "found": [
+      {
+       "id": "incident-2018-04-payment-delay",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.251
+    },
+    {
+     "case_id": "document-08",
+     "found": [
+      {
+       "id": "metric-glossary-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-03",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-09",
+       "page": 2
+      }
+     ],
+     "rank": null,
+     "expected": 1,
+     "expected_found": 0,
+     "seconds": 0.249
+    },
+    {
+     "case_id": "sql-document-01",
+     "found": [
+      {
+       "id": "monthly-review-2018-03",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-01",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": null,
+     "expected": 1,
+     "expected_found": 0,
+     "seconds": 0.247
+    },
+    {
+     "case_id": "sql-document-02",
+     "found": [
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-07",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.214
+    },
+    {
+     "case_id": "sql-document-03",
+     "found": [
+      {
+       "id": "monthly-review-2017-11",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-10",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-12",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-09",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-08",
+       "page": 2
+      }
+     ],
+     "rank": null,
+     "expected": 1,
+     "expected_found": 0,
+     "seconds": 0.248
+    },
+    {
+     "case_id": "sql-document-04",
+     "found": [
+      {
+       "id": "monthly-review-2018-02",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-03",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-01",
+       "page": 2
+      }
+     ],
+     "rank": null,
+     "expected": 1,
+     "expected_found": 0,
+     "seconds": 0.243
+    },
+    {
+     "case_id": "sql-document-05",
+     "found": [
+      {
+       "id": "monthly-review-2018-05",
+       "page": 2
+      },
+      {
+       "id": "incident-2018-05-bahia-depot",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-01",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-07",
+       "page": 2
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.227
+    },
+    {
+     "case_id": "sql-document-06",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-07",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.251
+    },
+    {
+     "case_id": "sql-document-07",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-03",
+       "page": 2
+      }
+     ],
+     "rank": 4,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.244
+    },
+    {
+     "case_id": "sql-document-08",
+     "found": [
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-02",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-01",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.243
+    },
+    {
+     "case_id": "sql-document-09",
+     "found": [
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.26
+    },
+    {
+     "case_id": "sql-document-10",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-10",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-01",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.246
+    },
+    {
+     "case_id": "no-answer-01",
+     "found": [
+      {
+       "id": "monthly-review-2017-10",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-11",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-09",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 3.843
+    },
+    {
+     "case_id": "no-answer-02",
+     "found": [
+      {
+       "id": "monthly-review-2018-01",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-03",
+       "page": 2
+      },
+      {
+       "id": "metric-glossary-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-05",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.241
+    },
+    {
+     "case_id": "no-answer-03",
+     "found": [
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-07",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-08",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-06",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.257
+    },
+    {
+     "case_id": "conflict-01",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.247
+    },
+    {
+     "case_id": "conflict-02",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.238
+    },
+    {
+     "case_id": "conflict-03",
+     "found": [
+      {
+       "id": "refund-policy-v1",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.283
+    },
+    {
+     "case_id": "conflict-04",
+     "found": [
+      {
+       "id": "damage-claims-v1",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.229
+    }
+   ]
+  },
+  {
+   "name": "+ hybrid",
+   "options": {
+    "titles": true,
+    "hybrid": true,
+    "current_only": false,
+    "rerank": false
+   },
+   "recall_at_5": {
+    "count": 24,
+    "total": 25,
+    "rate": 0.96
+   },
+   "precision_at_5": {
+    "count": 24,
+    "total": 125,
+    "rate": 0.192
+   },
+   "mrr": 0.6947,
+   "first_place": {
+    "count": 12,
+    "total": 25,
+    "rate": 0.48
+   },
+   "seconds_p50": 0.24,
+   "total_cost_usd": 0.0000585,
+   "cases": [
+    {
+     "case_id": "document-01",
+     "found": [
+      {
+       "id": "refund-policy-v1",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "shipping-policy-v2",
+       "page": 2
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.231
+    },
+    {
+     "case_id": "document-02",
+     "found": [
+      {
+       "id": "packaging-standard-v1",
+       "page": 1
+      },
+      {
+       "id": "packaging-standard-v2",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v1",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.241
+    },
+    {
+     "case_id": "document-03",
+     "found": [
+      {
+       "id": "seller-agreement-v1",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.232
+    },
+    {
+     "case_id": "document-04",
+     "found": [
+      {
+       "id": "shipping-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "shipping-policy-v1",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "damage-claims-v1",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.24
+    },
+    {
+     "case_id": "document-05",
+     "found": [
+      {
+       "id": "damage-claims-v1",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2018-05-bahia-depot",
+       "page": 1
+      },
+      {
+       "id": "shipping-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.253
+    },
+    {
+     "case_id": "document-06",
+     "found": [
+      {
+       "id": "privacy-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.234
+    },
+    {
+     "case_id": "document-07",
+     "found": [
+      {
+       "id": "incident-2018-04-payment-delay",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.246
+    },
+    {
+     "case_id": "document-08",
+     "found": [
+      {
+       "id": "metric-glossary-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 2
+      },
+      {
+       "id": "privacy-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      }
+     ],
+     "rank": null,
+     "expected": 1,
+     "expected_found": 0,
+     "seconds": 0.229
+    },
+    {
+     "case_id": "sql-document-01",
+     "found": [
+      {
+       "id": "monthly-review-2018-03",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-03",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      }
+     ],
+     "rank": 5,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.216
+    },
+    {
+     "case_id": "sql-document-02",
+     "found": [
+      {
+       "id": "monthly-review-2017-07",
+       "page": 2
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 2
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.205
+    },
+    {
+     "case_id": "sql-document-03",
+     "found": [
+      {
+       "id": "monthly-review-2017-11",
+       "page": 2
+      },
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-10",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-12",
+       "page": 2
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.242
+    },
+    {
+     "case_id": "sql-document-04",
+     "found": [
+      {
+       "id": "monthly-review-2018-02",
+       "page": 2
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-02",
+       "page": 1
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.265
+    },
+    {
+     "case_id": "sql-document-05",
+     "found": [
+      {
+       "id": "incident-2018-05-bahia-depot",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-05",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-05",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-01",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.246
+    },
+    {
+     "case_id": "sql-document-06",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.252
+    },
+    {
+     "case_id": "sql-document-07",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 2
+      },
+      {
+       "id": "incident-2018-05-bahia-depot",
+       "page": 1
+      }
+     ],
+     "rank": 3,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.242
+    },
+    {
+     "case_id": "sql-document-08",
+     "found": [
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-02",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.266
+    },
+    {
+     "case_id": "sql-document-09",
+     "found": [
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-07",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.224
+    },
+    {
+     "case_id": "sql-document-10",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.239
+    },
+    {
+     "case_id": "no-answer-01",
+     "found": [
+      {
+       "id": "monthly-review-2017-10",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-10",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-09",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.237
+    },
+    {
+     "case_id": "no-answer-02",
+     "found": [
+      {
+       "id": "monthly-review-2018-01",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-01",
+       "page": 1
+      },
+      {
+       "id": "incident-2018-04-payment-delay",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-03",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.232
+    },
+    {
+     "case_id": "no-answer-03",
+     "found": [
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-06",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.227
+    },
+    {
+     "case_id": "conflict-01",
+     "found": [
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.238
+    },
+    {
+     "case_id": "conflict-02",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.25
+    },
+    {
+     "case_id": "conflict-03",
+     "found": [
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      }
+     ],
+     "rank": 3,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.243
+    },
+    {
+     "case_id": "conflict-04",
+     "found": [
+      {
+       "id": "damage-claims-v1",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v2",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.251
+    }
+   ]
+  },
+  {
+   "name": "+ current only",
+   "options": {
+    "titles": true,
+    "hybrid": true,
+    "current_only": true,
+    "rerank": false
+   },
+   "recall_at_5": {
+    "count": 25,
+    "total": 25,
+    "rate": 1.0
+   },
+   "precision_at_5": {
+    "count": 25,
+    "total": 125,
+    "rate": 0.2
+   },
+   "mrr": 0.8093,
+   "first_place": {
+    "count": 17,
+    "total": 25,
+    "rate": 0.68
+   },
+   "seconds_p50": 0.246,
+   "total_cost_usd": 0.0000585,
+   "cases": [
+    {
+     "case_id": "document-01",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "shipping-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.224
+    },
+    {
+     "case_id": "document-02",
+     "found": [
+      {
+       "id": "packaging-standard-v2",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v2",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.228
+    },
+    {
+     "case_id": "document-03",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "privacy-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.244
+    },
+    {
+     "case_id": "document-04",
+     "found": [
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "shipping-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "shipping-policy-v2",
+       "page": 1
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.249
+    },
+    {
+     "case_id": "document-05",
+     "found": [
+      {
+       "id": "damage-claims-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2018-05-bahia-depot",
+       "page": 1
+      },
+      {
+       "id": "shipping-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 2.528
+    },
+    {
+     "case_id": "document-06",
+     "found": [
+      {
+       "id": "privacy-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.226
+    },
+    {
+     "case_id": "document-07",
+     "found": [
+      {
+       "id": "incident-2018-04-payment-delay",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.249
+    },
+    {
+     "case_id": "document-08",
+     "found": [
+      {
+       "id": "metric-glossary-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "privacy-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "metric-glossary-v2",
+       "page": 1
+      }
+     ],
+     "rank": 5,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.247
+    },
+    {
+     "case_id": "sql-document-01",
+     "found": [
+      {
+       "id": "monthly-review-2018-03",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-03",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      }
+     ],
+     "rank": 5,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.378
+    },
+    {
+     "case_id": "sql-document-02",
+     "found": [
+      {
+       "id": "monthly-review-2017-07",
+       "page": 2
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 2
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.239
+    },
+    {
+     "case_id": "sql-document-03",
+     "found": [
+      {
+       "id": "monthly-review-2017-11",
+       "page": 2
+      },
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-10",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-12",
+       "page": 2
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.264
+    },
+    {
+     "case_id": "sql-document-04",
+     "found": [
+      {
+       "id": "monthly-review-2018-02",
+       "page": 2
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-02",
+       "page": 1
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.199
+    },
+    {
+     "case_id": "sql-document-05",
+     "found": [
+      {
+       "id": "incident-2018-05-bahia-depot",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-05",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-05",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-01",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.261
+    },
+    {
+     "case_id": "sql-document-06",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-06",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.24
+    },
+    {
+     "case_id": "sql-document-07",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 2
+      },
+      {
+       "id": "incident-2018-05-bahia-depot",
+       "page": 1
+      }
+     ],
+     "rank": 3,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.307
+    },
+    {
+     "case_id": "sql-document-08",
+     "found": [
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-02",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.243
+    },
+    {
+     "case_id": "sql-document-09",
+     "found": [
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-07",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.234
+    },
+    {
+     "case_id": "sql-document-10",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "metric-glossary-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.218
+    },
+    {
+     "case_id": "no-answer-01",
+     "found": [
+      {
+       "id": "monthly-review-2017-10",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-10",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-09",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.26
+    },
+    {
+     "case_id": "no-answer-02",
+     "found": [
+      {
+       "id": "monthly-review-2018-01",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-01",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-08",
+       "page": 2
+      },
+      {
+       "id": "incident-2018-04-payment-delay",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.246
+    },
+    {
+     "case_id": "no-answer-03",
+     "found": [
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-06",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.225
+    },
+    {
+     "case_id": "conflict-01",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.246
+    },
+    {
+     "case_id": "conflict-02",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.246
+    },
+    {
+     "case_id": "conflict-03",
+     "found": [
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "shipping-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "privacy-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 2,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.253
+    },
+    {
+     "case_id": "conflict-04",
+     "found": [
+      {
+       "id": "damage-claims-v2",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "listing-standards-v2",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.202
+    }
+   ]
+  },
+  {
+   "name": "+ rerank",
+   "options": {
+    "titles": true,
+    "hybrid": true,
+    "current_only": true,
+    "rerank": true
+   },
+   "recall_at_5": {
+    "count": 25,
+    "total": 25,
+    "rate": 1.0
+   },
+   "precision_at_5": {
+    "count": 25,
+    "total": 125,
+    "rate": 0.2
+   },
+   "mrr": 0.9733,
+   "first_place": {
+    "count": 24,
+    "total": 25,
+    "rate": 0.96
+   },
+   "seconds_p50": 1.104,
+   "total_cost_usd": 0.013591099999999998,
+   "cases": [
+    {
+     "case_id": "document-01",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "shipping-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 3.594
+    },
+    {
+     "case_id": "document-02",
+     "found": [
+      {
+       "id": "packaging-standard-v2",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "damage-claims-v2",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 6.606
+    },
+    {
+     "case_id": "document-03",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "privacy-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.886
+    },
+    {
+     "case_id": "document-04",
+     "found": [
+      {
+       "id": "shipping-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "shipping-policy-v2",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 4.936
+    },
+    {
+     "case_id": "document-05",
+     "found": [
+      {
+       "id": "damage-claims-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2018-05-bahia-depot",
+       "page": 1
+      },
+      {
+       "id": "shipping-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 1.239
+    },
+    {
+     "case_id": "document-06",
+     "found": [
+      {
+       "id": "privacy-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 6.482
+    },
+    {
+     "case_id": "document-07",
+     "found": [
+      {
+       "id": "incident-2018-04-payment-delay",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.956
+    },
+    {
+     "case_id": "document-08",
+     "found": [
+      {
+       "id": "metric-glossary-v2",
+       "page": 1
+      },
+      {
+       "id": "metric-glossary-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "privacy-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.9
+    },
+    {
+     "case_id": "sql-document-01",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-03",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-03",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.953
+    },
+    {
+     "case_id": "sql-document-02",
+     "found": [
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-07",
+       "page": 2
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 1.104
+    },
+    {
+     "case_id": "sql-document-03",
+     "found": [
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-11",
+       "page": 2
+      },
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-10",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-12",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 1.976
+    },
+    {
+     "case_id": "sql-document-04",
+     "found": [
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-02",
+       "page": 2
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-02",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 6.196
+    },
+    {
+     "case_id": "sql-document-05",
+     "found": [
+      {
+       "id": "incident-2018-05-bahia-depot",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-05",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-05",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-01",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.838
+    },
+    {
+     "case_id": "sql-document-06",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-06",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 1.253
+    },
+    {
+     "case_id": "sql-document-07",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v1",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-04",
+       "page": 2
+      },
+      {
+       "id": "incident-2018-05-bahia-depot",
+       "page": 1
+      }
+     ],
+     "rank": 3,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.924
+    },
+    {
+     "case_id": "sql-document-08",
+     "found": [
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 1
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-02",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.944
+    },
+    {
+     "case_id": "sql-document-09",
+     "found": [
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "packaging-standard-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 1.982
+    },
+    {
+     "case_id": "sql-document-10",
+     "found": [
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "metric-glossary-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 1.966
+    },
+    {
+     "case_id": "no-answer-01",
+     "found": [
+      {
+       "id": "monthly-review-2017-10",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2017-10",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-11-size-chart",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-09",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 11.3
+    },
+    {
+     "case_id": "no-answer-02",
+     "found": [
+      {
+       "id": "monthly-review-2018-01",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-01",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2018-08",
+       "page": 2
+      },
+      {
+       "id": "incident-2018-04-payment-delay",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.907
+    },
+    {
+     "case_id": "no-answer-03",
+     "found": [
+      {
+       "id": "monthly-review-2018-06",
+       "page": 2
+      },
+      {
+       "id": "monthly-review-2018-06",
+       "page": 1
+      },
+      {
+       "id": "monthly-review-2017-06",
+       "page": 2
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.876
+    },
+    {
+     "case_id": "conflict-01",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 1.181
+    },
+    {
+     "case_id": "conflict-02",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "incident-2018-02-leaking-batch",
+       "page": 1
+      },
+      {
+       "id": "seller-agreement-v2",
+       "page": 2
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.928
+    },
+    {
+     "case_id": "conflict-03",
+     "found": [
+      {
+       "id": "refund-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "shipping-policy-v2",
+       "page": 2
+      },
+      {
+       "id": "privacy-policy-v1",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.992
+    },
+    {
+     "case_id": "conflict-04",
+     "found": [
+      {
+       "id": "damage-claims-v2",
+       "page": 1
+      },
+      {
+       "id": "refund-policy-v2",
+       "page": 1
+      },
+      {
+       "id": "customer-faq",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      },
+      {
+       "id": "listing-standards-v2",
+       "page": 1
+      }
+     ],
+     "rank": 1,
+     "expected": 1,
+     "expected_found": 1,
+     "seconds": 0.983
+    }
+   ]
+  }
+ ]
+}
