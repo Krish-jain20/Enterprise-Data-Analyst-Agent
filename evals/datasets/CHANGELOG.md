@@ -20,3 +20,7 @@ The owner approved both. The saved answers of the baseline and of every later ve
 ## conversation_v1, 2026-12-23
 - 10 new dev questions in a file of their own: 5 multi-part and 5 follow-ups. Waiting for the owner's review.
 - They were written before any system answered them. Expected numbers come from running each `reference_sql`.
+
+## calculation_v1, 2026-12-23
+- 3 new dev questions that need more than a sum or a percentage, to test whether the Python step helps. Waiting for the owner's review.
+- They were written before any system answered them. Expected numbers were calculated twice, in SQL and in Python, with the same result.

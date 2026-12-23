@@ -33,6 +33,7 @@ from evals.runners.metrics import CaseResult, Metrics, Score, compute_metrics
 EVALS = Path(__file__).parents[1]
 DATASETS = EVALS / "datasets"
 DATASET = DATASETS / "golden_v1.jsonl"
+DATASET_NAMES = ["golden_v1", "conversation_v1", "calculation_v1"]
 CASE_TIMEOUT_SECONDS = 180
 
 BEST_SEARCH = SearchOptions(titles=True, hybrid=True, current_only=True, rerank=True)
@@ -185,7 +186,7 @@ async def run_system(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true", help="run only the small subset")
-    parser.add_argument("--dataset", choices=["golden_v1", "conversation_v1"], default="golden_v1")
+    parser.add_argument("--dataset", choices=DATASET_NAMES, default="golden_v1")
     parser.add_argument("--system", choices=SYSTEMS, default="agent")
     parser.add_argument("--use-cache", action="store_true", help="reuse saved model replies")
     # Most cases need four or five chat calls. The free tier allows about 15 a minute.

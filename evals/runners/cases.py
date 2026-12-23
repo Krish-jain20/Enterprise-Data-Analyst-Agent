@@ -26,6 +26,7 @@ class Case(BaseModel):
         "conflicting_documents",
         "multi_part",
         "follow_up",
+        "calculation",
     ]
     # Part of the small fast subset that `make eval-smoke` runs.
     smoke: bool
