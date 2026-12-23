@@ -11,7 +11,7 @@ import pytest
 from pydantic import BaseModel
 
 from app.gateway import gateway as gateway_module
-from app.gateway.gateway import Gateway, GatewayError
+from app.gateway.gateway import DailyLimitError, Gateway, GatewayError
 from app.settings import Settings
 
 
@@ -87,11 +87,33 @@ def test_only_new_texts_are_embedded(model: FakeModel) -> None:
     assert model.calls == 2
 
 
+def test_an_invalid_reply_is_asked_for_once_more(
+    model: FakeModel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    contents = ["not json", '{"name": "Recife"}']
+
+    async def invalid_once(**request: Any) -> Any:
+        model.content = contents.pop(0)
+        return await model.acompletion(**request)
+
+    monkeypatch.setattr(litellm, "acompletion", invalid_once)
+
+    async def run() -> tuple[str, float]:
+        gateway = Gateway(Settings.from_env().redis_url, use_cache=False)
+        reply = await gateway.generate("test", "Be brief.", f"{uuid4()}", City)
+        await gateway.close()
+        return reply.output.name, reply.cost_usd
+
+    # Both calls are paid for, so both count.
+    assert asyncio.run(run()) == ("Recife", 0.5)
+
+
 def test_an_invalid_reply_fails_and_is_not_saved(model: FakeModel) -> None:
     question = f"{uuid4()}"
     model.content = "not json"
     with pytest.raises(GatewayError, match="invalid answer"):
         asyncio.run(ask_twice(question, use_cache=True))
+    assert model.calls == 2
 
     model.content = '{"name": "Recife"}'
     assert asyncio.run(ask_twice(question, use_cache=True))[0] == ("Recife", 0.25, False)
@@ -154,3 +176,21 @@ def test_it_gives_up_after_the_last_retry(
     with pytest.raises(GatewayError, match="test: RateLimitError"):
         asyncio.run(ask_twice(f"{uuid4()}", use_cache=False))
     assert len(calls) == 3
+
+
+def test_the_daily_limit_is_not_tried_again(
+    model: FakeModel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = []
+
+    async def used_up(**request: Any) -> Any:
+        calls.append(1)
+        raise litellm.exceptions.RateLimitError(
+            "quotaId: GenerateRequestsPerDayPerProjectPerModel-FreeTier", "gemini", "model"
+        )
+
+    monkeypatch.setattr(litellm, "acompletion", used_up)
+
+    with pytest.raises(DailyLimitError):
+        asyncio.run(ask_twice(f"{uuid4()}", use_cache=False))
+    assert len(calls) == 1

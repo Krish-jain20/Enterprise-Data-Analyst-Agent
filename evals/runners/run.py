@@ -14,7 +14,15 @@ import psycopg
 from pydantic import BaseModel
 
 from app.agents.baseline import Baseline
-from app.gateway.gateway import CHAT_MODEL, EMBEDDING_MODEL, Gateway, GatewayError, has_api_key
+from app.agents.planner import PlannedAgent
+from app.gateway.gateway import (
+    CHAT_MODEL,
+    EMBEDDING_MODEL,
+    DailyLimitError,
+    Gateway,
+    GatewayError,
+    has_api_key,
+)
 from app.retrieval.search import DocumentSearch, SearchOptions
 from app.settings import Settings
 from app.sql.connection import connect_readonly
@@ -26,11 +34,14 @@ EVALS = Path(__file__).parents[1]
 DATASET = EVALS / "datasets" / "golden_v1.jsonl"
 CASE_TIMEOUT_SECONDS = 180
 
-# The systems we can score. They use the same prompts and differ only in search.
-SYSTEMS = {
-    "baseline": SearchOptions(),
-    "better-search": SearchOptions(titles=True, hybrid=True, current_only=True),
-    "better-search-rerank": SearchOptions(titles=True, hybrid=True, current_only=True, rerank=True),
+BEST_SEARCH = SearchOptions(titles=True, hybrid=True, current_only=True, rerank=True)
+
+# The systems we can score, oldest first. Each one changes one thing.
+SYSTEMS: dict[str, tuple[type[Baseline] | type[PlannedAgent], SearchOptions]] = {
+    "baseline": (Baseline, SearchOptions()),
+    "better-search": (Baseline, SearchOptions(titles=True, hybrid=True, current_only=True)),
+    "better-search-rerank": (Baseline, BEST_SEARCH),
+    "planner": (PlannedAgent, BEST_SEARCH),
 }
 
 
@@ -81,6 +92,8 @@ async def _run_case(case: Case, system: System, connection: psycopg.Connection) 
     try:
         async with asyncio.timeout(CASE_TIMEOUT_SECONDS):
             answer = await system(case.question, case.role)
+    except DailyLimitError:  # Not the system's fault, so do not score it. Stop the run.
+        raise
     except Exception as exception:  # One crash must not stop the run. It counts as a failure.
         error = str(exception) if isinstance(exception, GatewayError) else type(exception).__name__
     seconds = round(time.monotonic() - started, 3)
@@ -148,7 +161,7 @@ def print_summary(result: RunResult) -> None:
 
 async def run_system(
     settings: Settings,
-    options: SearchOptions,
+    name: str,
     cases: list[Case],
     connection: psycopg.Connection,
     use_cache: bool,
@@ -159,7 +172,8 @@ async def run_system(
     try:
         if not await search.is_ready():
             sys.exit("The documents are not indexed. Run `make seed` first.")
-        system = Baseline(settings, gateway, search, options)
+        agent, options = SYSTEMS[name]
+        system = agent(settings, gateway, search, options)
         return await run_cases(cases, system.answer, connection, seconds_per_case)
     finally:
         await search.close()
@@ -169,10 +183,10 @@ async def run_system(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true", help="run only the small subset")
-    parser.add_argument("--system", choices=SYSTEMS, default="better-search-rerank")
+    parser.add_argument("--system", choices=SYSTEMS, default="planner")
     parser.add_argument("--use-cache", action="store_true", help="reuse saved model replies")
-    # At most three chat calls per case. 13 seconds keeps a run under 15 calls a minute.
-    parser.add_argument("--seconds-per-case", type=float, default=13)
+    # Most cases need four or five chat calls. The free tier allows about 15 a minute.
+    parser.add_argument("--seconds-per-case", type=float, default=20)
     parser.add_argument(
         "--rescore", metavar="FILE", help="grade the answers in a results file again"
     )
@@ -207,16 +221,19 @@ def main() -> None:
         if old:
             results = rescore(old, cases, connection)
         else:
-            results = asyncio.run(
-                run_system(
-                    settings,
-                    SYSTEMS[options.system],
-                    cases,
-                    connection,
-                    options.use_cache,
-                    options.seconds_per_case,
+            try:
+                results = asyncio.run(
+                    run_system(
+                        settings,
+                        options.system,
+                        cases,
+                        connection,
+                        options.use_cache,
+                        options.seconds_per_case,
+                    )
                 )
-            )
+            except DailyLimitError as error:
+                sys.exit(f"{error}. Nothing was saved. Try again after the limit resets.")
 
     result = RunResult(
         config=config,

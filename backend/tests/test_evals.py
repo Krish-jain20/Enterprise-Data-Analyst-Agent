@@ -12,7 +12,8 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from app.agents.models import Answer, DocumentPage, Role
+from app.agents.models import Answer, DocumentPage, QueryRun, Role
+from app.gateway.gateway import DailyLimitError
 from app.settings import Settings
 from app.sql.connection import connect
 from evals.runners.cases import Case, read_cases
@@ -204,6 +205,14 @@ def test_a_crash_counts_as_a_failure_and_the_run_continues(db: psycopg.Connectio
     ]
 
 
+def test_the_daily_limit_stops_the_run(db: psycopg.Connection) -> None:
+    async def system(question: str, role: Role) -> Answer:
+        raise DailyLimitError("used up")
+
+    with pytest.raises(DailyLimitError):
+        asyncio.run(run_cases([make_case()], system, db))
+
+
 def test_rescoring_uses_the_new_question_and_the_old_answer(db: psycopg.Connection) -> None:
     async def system(question: str, role: Role) -> Answer:
         return make_answer()
@@ -252,6 +261,21 @@ def test_metrics_count_correctly(db: psycopg.Connection) -> None:
     assert (metrics.sql_execution.count, metrics.sql_execution.total) == (2, 2)
     assert metrics.total_cost_usd == 2.5
     assert metrics.seconds_p50 is not None
+
+
+def test_repaired_queries_are_counted(db: psycopg.Connection) -> None:
+    broken = QueryRun(sql="SELECT x", attempt=1, error="no column x")
+    still_broken = QueryRun(sql="SELECT y", attempt=2, error="no column y")
+    repaired = QueryRun(sql="SELECT 1", attempt=2, result="1")
+    fine = QueryRun(sql="SELECT 1", attempt=1, result="1")
+
+    async def system(question: str, role: Role) -> Answer:
+        return make_answer(queries=[broken, repaired, fine, broken, still_broken])
+
+    metrics = compute_metrics(asyncio.run(run_cases([make_case()], system, db)))
+
+    assert metrics.queries_repaired is not None
+    assert (metrics.queries_repaired.count, metrics.queries_repaired.total) == (1, 2)
 
 
 def test_cached_runs_do_not_report_timing(db: psycopg.Connection) -> None:

@@ -15,10 +15,22 @@ class DocumentPage(BaseModel):
     page: int
 
 
+class QueryRun(BaseModel):
+    """One query that a model wrote. It has either a result or an error."""
+
+    sql: str
+    # 1 for the first try, 2 and 3 for repairs of the same query.
+    attempt: int
+    result: str | None = None
+    error: str | None = None
+
+
 class Answer(BaseModel):
     behaviour: Behaviour
     text: str
     sql: str | None = None
+    # Every query the planner ran, with the failed ones. The baseline leaves this empty.
+    queries: list[QueryRun] = []
     citations: list[DocumentPage] = []
     # The pages that search returned, whether or not the answer used them.
     retrieved: list[DocumentPage] = []

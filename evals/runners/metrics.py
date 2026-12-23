@@ -53,6 +53,8 @@ class Metrics(BaseModel):
     clarification_precision: Score
     clarification_recall: Score
     errors: Score
+    # Queries that failed at first and worked after a repair. None in files from before the planner.
+    queries_repaired: Score | None = None
     # None when the cache answered some calls, because then the timing means nothing.
     seconds_p50: float | None
     seconds_p95: float | None
@@ -81,6 +83,7 @@ def compute_metrics(results: list[CaseResult]) -> Metrics:
         clarification_precision=_precision(results, "ask"),
         clarification_recall=_recall(results, "ask"),
         errors=_share(r.error is not None for r in results),
+        queries_repaired=_queries_repaired(results),
         seconds_p50=None if cached_calls else _percentile(seconds, 50),
         seconds_p95=None if cached_calls else _percentile(seconds, 95),
         cached_calls=cached_calls,
@@ -129,3 +132,10 @@ def _recall(results: list[CaseResult], behaviour: Behaviour) -> Score:
 
 def _percentile(ordered: list[float], percent: int) -> float:
     return ordered[math.ceil(len(ordered) * percent / 100) - 1]
+
+
+def _queries_repaired(results: list[CaseResult]) -> Score:
+    runs = [run for result in results if result.answer for run in result.answer.queries]
+    broken = sum(run.attempt == 1 and run.error is not None for run in runs)
+    repaired = sum(run.attempt > 1 and run.error is None for run in runs)
+    return Score.of(repaired, broken)
