@@ -36,7 +36,7 @@ select = ["E", "F", "I", "B", "UP", "ASYNC", "S"]
 
 [tool.mypy]
 strict = true
-files = ["app", "tests", "evals"]
+files = ["app", "sandbox", "tests", "evals"]
 
 [dependency-groups]
 dev = [

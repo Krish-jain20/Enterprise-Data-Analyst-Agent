@@ -12,14 +12,14 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from app.agents.models import Answer, DocumentPage, QueryRun, Role
+from app.agents.models import Answer, DocumentPage, QueryRun, Role, Turn
 from app.gateway.gateway import DailyLimitError
 from app.settings import Settings
 from app.sql.connection import connect
 from evals.runners.cases import Case, read_cases
 from evals.runners.grade import grade, has_fact, rows_match, run_query
 from evals.runners.metrics import compute_metrics, wilson_interval
-from evals.runners.run import DATASET, RunResult, check_references, rescore, run_cases
+from evals.runners.run import DATASET, DATASETS, RunResult, check_references, rescore, run_cases
 from tests.test_seed import pdf_text
 
 DOCUMENTS = Path(os.environ["DATA_DIR"]) / "documents"
@@ -82,8 +82,11 @@ def test_the_test_set_has_the_planned_mix() -> None:
     assert {case.type for case in cases if case.smoke} == {case.type for case in cases}
 
 
+ALL_CASES = [case for path in sorted(DATASETS.glob("*.jsonl")) for case in read_cases(path)]
+
+
 def test_every_expected_document_page_exists() -> None:
-    for case in read_cases(DATASET):
+    for case in ALL_CASES:
         pages = [d for item in case.documents for d in (item if isinstance(item, list) else [item])]
         for document in pages:
             text = pdf_text((DOCUMENTS / f"{document.id}.pdf").read_bytes())
@@ -92,7 +95,7 @@ def test_every_expected_document_page_exists() -> None:
 
 def test_every_expected_answer_passes_its_own_checks(db: psycopg.Connection) -> None:
     """Catches typos: our own written answer must contain the facts we ask for."""
-    for case in read_cases(DATASET):
+    for case in ALL_CASES:
         answer = Answer(
             behaviour=case.expected_behaviour,
             text=case.expected_answer,
@@ -138,6 +141,10 @@ def test_any_page_that_proves_the_same_thing_is_accepted(db: psycopg.Connection)
     assert grade(case, make_answer(citations=[]), db).documents is False
 
 
+def test_one_query_is_not_graded_for_a_multi_part_question(db: psycopg.Connection) -> None:
+    assert grade(make_case(type="multi_part"), make_answer(), db).sql is None
+
+
 def test_free_text_is_never_passed_by_code_alone(db: psycopg.Connection) -> None:
     case = make_case(needs_judge=True)
 
@@ -153,6 +160,9 @@ def test_free_text_is_never_passed_by_code_alone(db: psycopg.Connection) -> None
         ("We had 145,101 orders.", 45101, False),
         ("The rate was 14.76%.", 14.8, True),
         ("The rate was 15%.", 14.8, False),
+        ("The rate was 0.0673.", 6.7, True),
+        ("The rate was 0.0520.", 6.7, False),
+        ("The rate was 0.15.", 15, False),
         ("Revenue was R$ 981,051.", 981051.06, True),
         ("Bed, Bath & Table", ["bed bath table"], True),
         ("bed_bath_table", ["bed bath table"], True),
@@ -192,7 +202,7 @@ def test_changed_data_is_noticed(db: psycopg.Connection) -> None:
 
 
 def test_a_crash_counts_as_a_failure_and_the_run_continues(db: psycopg.Connection) -> None:
-    async def system(question: str, role: Role) -> Answer:
+    async def system(question: str, role: Role, history: list[Turn]) -> Answer:
         if question == "crash":
             raise RuntimeError
         return make_answer()
@@ -206,7 +216,7 @@ def test_a_crash_counts_as_a_failure_and_the_run_continues(db: psycopg.Connectio
 
 
 def test_the_daily_limit_stops_the_run(db: psycopg.Connection) -> None:
-    async def system(question: str, role: Role) -> Answer:
+    async def system(question: str, role: Role, history: list[Turn]) -> Answer:
         raise DailyLimitError("used up")
 
     with pytest.raises(DailyLimitError):
@@ -214,7 +224,7 @@ def test_the_daily_limit_stops_the_run(db: psycopg.Connection) -> None:
 
 
 def test_rescoring_uses_the_new_question_and_the_old_answer(db: psycopg.Connection) -> None:
-    async def system(question: str, role: Role) -> Answer:
+    async def system(question: str, role: Role, history: list[Turn]) -> Answer:
         return make_answer()
 
     strict = make_case(expected_facts=[["thirty days"]])
@@ -239,7 +249,7 @@ def test_rescoring_uses_the_new_question_and_the_old_answer(db: psycopg.Connecti
 
 
 def test_metrics_count_correctly(db: psycopg.Connection) -> None:
-    async def system(question: str, role: Role) -> Answer:
+    async def system(question: str, role: Role, history: list[Turn]) -> Answer:
         return make_answer(**json.loads(question))
 
     abstain, ask, answer = '{"behaviour": "abstain"}', '{"behaviour": "ask"}', "{}"
@@ -269,7 +279,7 @@ def test_repaired_queries_are_counted(db: psycopg.Connection) -> None:
     repaired = QueryRun(sql="SELECT 1", attempt=2, result="1")
     fine = QueryRun(sql="SELECT 1", attempt=1, result="1")
 
-    async def system(question: str, role: Role) -> Answer:
+    async def system(question: str, role: Role, history: list[Turn]) -> Answer:
         return make_answer(queries=[broken, repaired, fine, broken, still_broken])
 
     metrics = compute_metrics(asyncio.run(run_cases([make_case()], system, db)))
@@ -279,7 +289,7 @@ def test_repaired_queries_are_counted(db: psycopg.Connection) -> None:
 
 
 def test_cached_runs_do_not_report_timing(db: psycopg.Connection) -> None:
-    async def system(question: str, role: Role) -> Answer:
+    async def system(question: str, role: Role, history: list[Turn]) -> Answer:
         return make_answer(cached_calls=1)
 
     metrics = compute_metrics(asyncio.run(run_cases([make_case()], system, db)))

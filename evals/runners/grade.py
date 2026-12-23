@@ -36,7 +36,8 @@ def grade(case: Case, answer: Answer, connection: psycopg.Connection) -> Grade:
             facts = all(has_fact(answer.text, fact) for fact in case.expected_facts)
         if case.documents:
             documents = all(is_cited(answer, document) for document in case.documents)
-        if case.expected_rows is not None:
+        # Several questions need several queries, so comparing one of them says nothing.
+        if case.expected_rows is not None and case.type != "multi_part":
             sql = answer.sql is not None and _gives_rows(connection, answer.sql, case.expected_rows)
 
     verdict: Verdict
@@ -62,6 +63,8 @@ def has_fact(text: str, fact: int | float | list[str]) -> bool:
     numbers = [float(n.replace(",", "")) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text)]
     if isinstance(fact, int):
         return fact in numbers
+    # A rate may be written as 0.067 or as 6.7%.
+    numbers += [100 * n for n in numbers if n < 1]
     # Accept extra decimals, or rounding that changes the value by at most 0.5%.
     return any(_rounds_to(n, fact) or abs(n - fact) <= 0.005 * abs(fact) for n in numbers)
 

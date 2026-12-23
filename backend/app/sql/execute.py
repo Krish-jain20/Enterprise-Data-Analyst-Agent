@@ -20,7 +20,7 @@ class QueryResult:
     truncated: bool
 
 
-async def execute_readonly(settings: Settings, query: str) -> QueryResult:
+async def execute_readonly(settings: Settings, query: str, max_rows: int = MAX_ROWS) -> QueryResult:
     """Raises psycopg.Error if the query is wrong, too slow or not allowed."""
     connection = await psycopg.AsyncConnection.connect(
         host=settings.postgres_host,
@@ -36,6 +36,6 @@ async def execute_readonly(settings: Settings, query: str) -> QueryResult:
         await cursor.execute(query.encode(), prepare=True)
         if cursor.description is None:
             raise psycopg.ProgrammingError("the query returned no table")
-        rows = await cursor.fetchmany(MAX_ROWS + 1)
+        rows = await cursor.fetchmany(max_rows + 1)
         columns = [column.name for column in cursor.description]
-        return QueryResult(columns, rows[:MAX_ROWS], truncated=len(rows) > MAX_ROWS)
+        return QueryResult(columns, rows[:max_rows], truncated=len(rows) > max_rows)

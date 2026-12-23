@@ -15,13 +15,32 @@ class DocumentPage(BaseModel):
     page: int
 
 
+class Turn(BaseModel):
+    """An earlier question in the same chat, and our answer to it."""
+
+    question: str
+    answer: str
+
+
 class QueryRun(BaseModel):
     """One query that a model wrote. It has either a result or an error."""
 
     sql: str
     # 1 for the first try, 2 and 3 for repairs of the same query.
     attempt: int
+    # The first rows, as text.
     result: str | None = None
+    # What the model sees when it writes a Python program: a few rows and the total number.
+    sample: str | None = None
+    error: str | None = None
+
+
+class ProgramRun(BaseModel):
+    """One Python program that a model wrote. It has either an output or an error."""
+
+    code: str
+    attempt: int
+    output: str | None = None
     error: str | None = None
 
 
@@ -31,6 +50,9 @@ class Answer(BaseModel):
     sql: str | None = None
     # Every query the planner ran, with the failed ones. The baseline leaves this empty.
     queries: list[QueryRun] = []
+    programs: list[ProgramRun] = []
+    # The full question we answered, if the user's own words needed the chat to make sense.
+    rewritten_question: str | None = None
     citations: list[DocumentPage] = []
     # The pages that search returned, whether or not the answer used them.
     retrieved: list[DocumentPage] = []

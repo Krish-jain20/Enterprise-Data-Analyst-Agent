@@ -4,7 +4,7 @@ from pathlib import Path
 
 from app.agents.models import Role
 from app.retrieval.chunks import Chunk
-from app.sql.execute import QueryResult
+from app.sql.execute import MAX_ROWS, QueryResult
 
 PROMPTS = Path(__file__).with_name("prompts")
 SCHEMA = Path(__file__).parents[1] / "seed" / "schema.sql"
@@ -30,9 +30,9 @@ def format_passages(chunks: list[Chunk]) -> str:
     )
 
 
-def format_result(result: QueryResult) -> str:
+def format_result(result: QueryResult, max_rows: int = MAX_ROWS) -> str:
     lines = [" | ".join(result.columns)]
-    lines += [" | ".join(str(value) for value in row) for row in result.rows]
-    if result.truncated:
+    lines += [" | ".join(str(value) for value in row) for row in result.rows[:max_rows]]
+    if result.truncated or len(result.rows) > max_rows:
         lines.append("(more rows were cut off)")
     return "\n".join(lines)

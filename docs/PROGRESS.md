@@ -1,6 +1,6 @@
 # Progress
 
-**Current milestone:** 5
+**Current milestone:** 6
 **Status:** built, waiting for the owner's review
 
 ## Latest measured results
@@ -16,28 +16,41 @@
 
 Precision cannot go above 25/125 here, because each question has one expected page and search returns five results.
 
-**Full system**, 50 dev questions, one run each:
+**Full system**, 50 dev questions, all graded with the same corrected checks:
 
-| Version | Pass | Fail | Not graded yet | Right behaviour | Expected documents cited | Median / p95 seconds | Cost at list price |
-|---|---|---|---|---|---|---|---|
-| Baseline (`2026-12-22T233314Z-011863c-baseline-rescored.json`) | 20 | 22 | 8 | 35/50 | 15/22 | 5.7 / 12.9 | $0.069 |
-| Better search, no rerank (`2026-12-23T000241Z-8dd232b-better-search.json`) | 20 | 19 | 11 | 37/50 | 20/22 | 6.6 / 9.2 | $0.069 |
-| Better search with rerank (`2026-12-23T001108Z-8dd232b-better-search-rerank.json`) | 21 | 18 | 11 | 40/50 | 20/22 | 6.7 / 13.5 | $0.097 |
-| Planner (`2026-12-23T053737Z-b60faf1-planner.json`) | 23 | 18 | 9 | 40/50 | 20/22 | 3.9 / 7.6 | $0.136 |
+| Version | Pass | Fail | Not graded yet | Right behaviour | Expected documents cited | Queries that match the reference | Median / p95 seconds | Cost at list price |
+|---|---|---|---|---|---|---|---|---|
+| Baseline (`2026-12-23T060429Z-2580f4e-baseline-rescored.json`) | 20 | 22 | 8 | 35/50 | 15/22 | 13/28 | 5.7 / 12.9 | $0.069 |
+| Better search, no rerank (`2026-12-23T060438Z-2580f4e-better-search-rescored.json`) | 20 | 19 | 11 | 37/50 | 20/22 | 11/28 | 6.6 / 9.2 | $0.069 |
+| Better search with rerank (`2026-12-23T060447Z-2580f4e-better-search-rerank-rescored.json`) | 21 | 17 | 12 | 40/50 | 20/22 | 13/28 | 6.7 / 13.5 | $0.097 |
+| Planner (`2026-12-23T060457Z-2580f4e-planner-rescored.json`) | 23 | 17 | 10 | 40/50 | 20/22 | 16/28 | 3.9 / 7.6 | $0.136 |
+| Agent, run 1 (`2026-12-23T080602Z-1098108-agent.json`) | 20 | 21 | 9 | 35/50 | 19/22 | 16/28 | 9.7 / 27.5 | $0.144 |
+| Agent, run 2, same code (`2026-12-23T082424Z-f80f6f7-agent.json`) | 22 | 18 | 10 | 39/50 | 20/22 | 16/28 | 9.1 / 20.5 | $0.144 |
 
-With better search, the expected documents were cited more often (15 to 20 of 22). The change in passes is within what chance could explain. Run-to-run variation is not measured yet (milestone 11).
+**How much a score moves by chance:** the two runs of the agent used the same code, and 9 of 50 questions got a different verdict. The planner and the agent differ on 10 and on 7 questions. So a change of a few passes means nothing, in either direction. No version has been shown to give more correct answers than the baseline yet. Two runs only give a first idea. Milestone 11 repeats each case 5 times.
 
-**What the planner changed**, compared with better search with rerank:
-- All 10 questions that need both data and documents now query the database, up from 4. None of the 10 passes yet: 8 fail and 2 are not graded yet. Before, 6 failed and 4 were not graded yet.
-- Queries that match the reference went from 13/28 to 16/28. Reading the metric glossary first fixed two revenue questions.
-- One query broke and was repaired on the third try (1/1). The question did not need a query at all, so this shows that repair works, not that it helped.
-- Do not compare the seconds: the planner ran at another time of day with another API key.
+Do not compare the seconds of different versions, because the provider's speed changes during the day.
+
+**Follow-ups and multi-part questions**, 10 dev questions in `conversation_v1`:
+
+| Version | Follow-ups: pass / fail | Multi-part: pass / fail / not graded yet |
+|---|---|---|
+| Before (`2026-12-23T060935Z-f97197b-planner-conversation_v1.json`) | 1 / 4 | 3 / 1 / 1 |
+| With rewriting (`2026-12-23T061423Z-cbd8e29-agent-conversation_v1.json`) | 3 / 2 | 3 / 1 / 1 |
+| Final code (`2026-12-23T084145Z-5e329a6-agent-conversation_v1.json`) | 3 / 2 | 2 / 2 / 1 |
+
+All 5 follow-ups became correct full questions. The ones that still fail go wrong later, in the query or the search.
+
+**Calculations**, 3 dev questions in `calculation_v1`: 2 passed without Python, and 3 in both runs of the final version. The runs are listed in `docs/DECISIONS.md`.
 
 ## Known problems
+- The answer step sometimes says "not enough evidence" while the right number is in front of it (`easy-sql-06`, `hard-sql-06` and `hard-sql-08` in run 1, not in run 2). Milestone 7 works on this step.
+- `follow-03` asks about the time before a rule. The version filter does not recognise "before", so it hides the old policy.
+- In the 50 questions, Python ran only for `hard-sql-06`, where SQL alone is enough.
+- `document-01` fails when the answer is right but uses neither "no" nor "not", for example "the freight is kept".
 - The planner's "why" answers often leave out the number from the month before. Three of them fail only for that.
 - Sums and rates are sometimes calculated from the wrong date column or the wrong items. Silent SQL error checks arrive in milestone 10.
 - When a query returns no rows, the system says "not enough evidence" and does not try again (`sql-document-08`, `ambiguous-03`).
-- Two checks may be too strict, waiting for the owner: `conflict-04` accepts "one photo" but not "a photo", and a rate written as 0.0673 does not match 6.7%.
 - `no-answer-01` and `no-answer-03` fail although the answer says "the team has not identified a cause". The system labels this "answer" and not "abstain". Clearer rules for abstaining come in milestone 7.
 - `no-answer-02` passes for a wrong reason: the system thinks Pernambuco is outside the north region. Code only checks the behaviour, so the judge should check the reason too.
 - The version filter and the rerank prompt were made while looking at dev questions. Only the held-out set can show whether they work on new questions.
@@ -98,3 +111,12 @@ Added a planner built with LangGraph, fixed formats with one retry, query repair
 - An earlier full run stopped at question 9 because Gemini's daily limit was used up. It was started again from the beginning, and nothing from it was saved
 - `make test`: 96 passed on a fresh `git clone`
 - `make lint`: passed on a fresh `git clone`
+
+### 2026-12-23, milestone 6
+Added a locked container for Python, a calculation step, and rewriting of follow-up questions. A separate step that splits questions was not built, because the planner already handles them.
+
+- Full runs: `evals/results/2026-12-23T080602Z-1098108-agent.json` and `evals/results/2026-12-23T082424Z-f80f6f7-agent.json`, on the host of a Linux cloud container with the databases in Docker
+- 20 break-out attempts blocked, each for the expected reason
+- `make test`: 130 passed on a fresh `git clone`
+- `make lint`: passed on a fresh `git clone`
+- `make up`: all 6 services healthy, and the backend could run a program in the sandbox

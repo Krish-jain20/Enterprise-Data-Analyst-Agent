@@ -159,3 +159,32 @@ Record choices and things that did not work. This is interview material.
 - Problem: Gemini allows 500 free calls a day. Refused calls were counted as wrong answers.
 - Choice and why: stop at once and save nothing, so a results file never mixes real answers with refused calls.
 - What would change our mind: a paid plan.
+
+## 2026-12-23, Run the AI's Python in a locked container
+- Problem: code written by an AI can be wrong or harmful, so it must not run next to our keys and databases.
+- Options: a filter that blocks dangerous words, a paid sandbox service, or a separate container.
+- Choice and why: a separate container with no network, no keys, a read-only disk, and limits on time, memory, output and processes. Filters are easy to trick, and a service costs money. Each program runs as a user without rights, and the app talks to the container through a socket file.
+- Measured effect: 20 break-out attempts in `backend/tests/test_sandbox.py`, each blocked for the expected reason.
+- What would change our mind: a public site with untrusted users. The container shares the computer's kernel, so a kernel bug could still break out. gVisor or a small virtual machine is stronger.
+
+## 2026-12-23, Programs get the data as variables, never through the prompt
+- Problem: on `calc-02` the system gave a confident wrong answer (41 sellers, not 123). Results were cut at 200 rows, and the AI typed the numbers it could see into its program.
+- Choice and why: a program gets up to 10,000 rows in variables called `rows_1`, `rows_2` and so on. The AI sees only 5 sample rows and the total number, so it cannot copy the data.
+- Measured effect on the 3 calculation questions: 2 passed without Python (`2026-12-23T061902Z-f7fd66d`, the planner of milestone 5 with the new questions), 2 with the first version (`062000Z-4599606`), 1 with an unclear data format (`062148Z-3e3aa82`), and 3 in both runs of the final version (`062501Z` and `062604Z`, both `acbfb30`).
+- What would change our mind: only 3 questions, so this is a first sign and not proof.
+
+## 2026-12-23, No separate step to split questions
+- Problem: the roadmap has a step that splits a question with several parts.
+- Choice and why: the planner already does it, because it can plan steps for each part. In the "before" run it failed only 1 of 5 multi-part questions. A splitter would add a model call to every question. We added one rule to the planner's prompt instead. That did not help: 1 of 5 failed right after the change, and 2 of 5 with the final code, which could be chance.
+- What would change our mind: multi-part questions that need separate answers or different behaviour for each part.
+
+## 2026-12-23, Rewrite a question only when there is a chat
+- Problem: "And for the south?" means nothing without the question before it.
+- Choice and why: one extra model call turns it into a full question, and every later step uses that. A first question skips this call. The full question is saved with the answer, so a wrong rewrite is easy to see.
+- What would change our mind: long chats, where the whole history no longer fits.
+
+## 2026-12-23, Keep the Python step, although the main score does not show a gain
+- Problem: we remove what does not help. In the 50 questions, Python ran for only one question, and that one did not need it.
+- Choice and why: keep it for now. The 50 questions contain nothing that is hard in SQL, so they cannot show its value. On 3 questions made for it, passes went from 2 to 3. It costs nothing when it is not used.
+- Measured effect: 20 and 22 passes in two runs of the same code, against 23 for the planner without Python. The two runs differ from each other on 9 questions, so this is not proof that it hurts.
+- What would change our mind: repeated runs (milestone 11) where the planner without Python scores better.

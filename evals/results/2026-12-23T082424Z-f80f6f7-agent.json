@@ -1,0 +1,4059 @@
+{
+ "config": "agent",
+ "is_dummy": false,
+ "models": [
+  "gemini/gemini-3.5-flash-lite",
+  "gemini/gemini-embedding-001"
+ ],
+ "started_at": "2026-12-23T08:24:24.931785Z",
+ "git_sha": "f80f6f7",
+ "dataset": "golden_v1.jsonl",
+ "dataset_sha256": "f6c06ce8df709a1d27779326159769ea86e573459a9f17d7c3ca15cf88000255",
+ "rescored_from": null,
+ "metrics": {
+  "verdicts": {
+   "passed": 22,
+   "failed": 18,
+   "not_graded_yet": 10
+  },
+  "correct": {
+   "count": 22,
+   "total": 40,
+   "rate": 0.55
+  },
+  "correct_95_interval": [
+   0.3983,
+   0.6929
+  ],
+  "verdicts_by_type": {
+   "easy_sql": {
+    "passed": 8,
+    "failed": 0,
+    "not_graded_yet": 0
+   },
+   "hard_sql": {
+    "passed": 8,
+    "failed": 2,
+    "not_graded_yet": 0
+   },
+   "document": {
+    "passed": 5,
+    "failed": 1,
+    "not_graded_yet": 2
+   },
+   "sql_document": {
+    "passed": 0,
+    "failed": 7,
+    "not_graded_yet": 3
+   },
+   "ambiguous": {
+    "passed": 0,
+    "failed": 4,
+    "not_graded_yet": 1
+   },
+   "no_answer": {
+    "passed": 1,
+    "failed": 4,
+    "not_graded_yet": 0
+   },
+   "conflicting_documents": {
+    "passed": 0,
+    "failed": 0,
+    "not_graded_yet": 4
+   }
+  },
+  "behaviour": {
+   "count": 39,
+   "total": 50,
+   "rate": 0.78
+  },
+  "facts": {
+   "count": 30,
+   "total": 40,
+   "rate": 0.75
+  },
+  "documents": {
+   "count": 20,
+   "total": 22,
+   "rate": 0.9091
+  },
+  "sql_execution": {
+   "count": 16,
+   "total": 28,
+   "rate": 0.5714
+  },
+  "abstention_precision": {
+   "count": 1,
+   "total": 4,
+   "rate": 0.25
+  },
+  "abstention_recall": {
+   "count": 1,
+   "total": 5,
+   "rate": 0.2
+  },
+  "clarification_precision": {
+   "count": 1,
+   "total": 1,
+   "rate": 1.0
+  },
+  "clarification_recall": {
+   "count": 1,
+   "total": 5,
+   "rate": 0.2
+  },
+  "errors": {
+   "count": 0,
+   "total": 50,
+   "rate": 0.0
+  },
+  "queries_repaired": {
+   "count": 1,
+   "total": 1,
+   "rate": 1.0
+  },
+  "seconds_p50": 9.118,
+  "seconds_p95": 20.545,
+  "cached_calls": 0,
+  "total_cost_usd": 0.14368315
+ },
+ "cases": [
+  {
+   "case": {
+    "id": "easy-sql-01",
+    "split": "dev",
+    "type": "easy_sql",
+    "smoke": true,
+    "role": "admin",
+    "history": [],
+    "question": "How many orders were placed in 2017?",
+    "expected_behaviour": "answer",
+    "expected_answer": "45,101 orders were placed in 2017.",
+    "expected_facts": [
+     45101
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT count(*) FROM orders\nWHERE order_purchase_timestamp >= '2017-01-01' AND order_purchase_timestamp < '2018-01-01'",
+    "expected_rows": [
+     [
+      45101
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "A total of 45,101 orders were placed in 2017.",
+    "sql": "SELECT count(*) FROM orders WHERE extract(year from order_purchase_timestamp) = 2017",
+    "queries": [
+     {
+      "sql": "SELECT count(*) FROM orders WHERE extract(year from order_purchase_timestamp) = 2017",
+      "attempt": 1,
+      "result": "count\n45101",
+      "sample": "rows_1[:5] == [{'count': 45101}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [],
+    "cost_usd": 0.0014045,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 2.776
+  },
+  {
+   "case": {
+    "id": "easy-sql-02",
+    "split": "dev",
+    "type": "easy_sql",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "How many sellers are based in Parana?",
+    "expected_behaviour": "answer",
+    "expected_answer": "349 sellers are based in Parana (PR).",
+    "expected_facts": [
+     349
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT count(*) FROM sellers WHERE seller_state = 'PR'",
+    "expected_rows": [
+     [
+      349
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "There are 349 sellers based in Parana.",
+    "sql": "SELECT count(*) FROM sellers AS t1 INNER JOIN states AS t2 ON t1.seller_state = t2.state WHERE t2.name = 'Parana'",
+    "queries": [
+     {
+      "sql": "SELECT count(*) FROM sellers AS t1 INNER JOIN states AS t2 ON t1.seller_state = t2.state WHERE t2.name = 'Parana'",
+      "attempt": 1,
+      "result": "count\n349",
+      "sample": "rows_1[:5] == [{'count': 349}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [],
+    "cost_usd": 0.001412,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 10.201
+  },
+  {
+   "case": {
+    "id": "easy-sql-03",
+    "split": "dev",
+    "type": "easy_sql",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "What was our revenue in March 2018?",
+    "expected_behaviour": "answer",
+    "expected_answer": "Revenue in March 2018 was BRL 981,051.06. It counts item prices and leaves out freight and canceled or unavailable orders.",
+    "expected_facts": [
+     981051.06
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT sum(i.price) FROM order_items i JOIN orders o USING (order_id)\nWHERE o.order_purchase_timestamp >= '2018-03-01' AND o.order_purchase_timestamp < '2018-04-01'\n  AND o.order_status NOT IN ('canceled', 'unavailable')",
+    "expected_rows": [
+     [
+      981051.06
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "The revenue in March 2018 was BRL 981,051.06.",
+    "sql": "SELECT SUM(oi.price) FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.order_status NOT IN ('canceled', 'unavailable') AND o.order_purchase_timestamp >= '2018-03-01 00:00:00' AND o.order_purchase_timestamp < '2018-04-01 00:00:00'",
+    "queries": [
+     {
+      "sql": "SELECT SUM(oi.price) FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.order_status NOT IN ('canceled', 'unavailable') AND o.order_purchase_timestamp >= '2018-03-01 00:00:00' AND o.order_purchase_timestamp < '2018-04-01 00:00:00'",
+      "attempt": 1,
+      "result": "sum\n981051.06",
+      "sample": "rows_1[:5] == [{'sum': 981051.06}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-06",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-08",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-02",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0027461,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 9.823
+  },
+  {
+   "case": {
+    "id": "easy-sql-04",
+    "split": "dev",
+    "type": "easy_sql",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "Which payment type appears on the most payments, and how many payments is that?",
+    "expected_behaviour": "answer",
+    "expected_answer": "Credit card, with 76,795 payments.",
+    "expected_facts": [
+     [
+      "credit card"
+     ],
+     76795
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT payment_type, count(*) FROM order_payments\nGROUP BY payment_type ORDER BY count(*) DESC LIMIT 1",
+    "expected_rows": [
+     [
+      "credit_card",
+      76795
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "The credit_card payment type appears on the most payments, with a total of 76795 payments.",
+    "sql": "SELECT payment_type, count(*) AS payment_count FROM order_payments GROUP BY payment_type ORDER BY payment_count DESC LIMIT 1",
+    "queries": [
+     {
+      "sql": "SELECT payment_type, count(*) AS payment_count FROM order_payments GROUP BY payment_type ORDER BY payment_count DESC LIMIT 1",
+      "attempt": 1,
+      "result": "payment_type | payment_count\ncredit_card | 76795",
+      "sample": "rows_1[:5] == [{'payment_type': 'credit_card', 'payment_count': 76795}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [],
+    "cost_usd": 0.0014519,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 7.906
+  },
+  {
+   "case": {
+    "id": "easy-sql-05",
+    "split": "dev",
+    "type": "easy_sql",
+    "smoke": true,
+    "role": "admin",
+    "history": [],
+    "question": "How many refunds were requested in May 2018?",
+    "expected_behaviour": "answer",
+    "expected_answer": "571 refunds were requested in May 2018.",
+    "expected_facts": [
+     571
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT count(*) FROM refunds\nWHERE requested_at >= '2018-05-01' AND requested_at < '2018-06-01'",
+    "expected_rows": [
+     [
+      571
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "There were 571 refunds requested in May 2018.",
+    "sql": "SELECT count(*) FROM refunds WHERE requested_at >= '2018-05-01' AND requested_at < '2018-06-01'",
+    "queries": [
+     {
+      "sql": "SELECT count(*) FROM refunds WHERE requested_at >= '2018-05-01' AND requested_at < '2018-06-01'",
+      "attempt": 1,
+      "result": "count\n571",
+      "sample": "rows_1[:5] == [{'count': 571}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [],
+    "cost_usd": 0.0014343000000000001,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 4.632
+  },
+  {
+   "case": {
+    "id": "easy-sql-06",
+    "split": "dev",
+    "type": "easy_sql",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "What is the average review score across all reviews?",
+    "expected_behaviour": "answer",
+    "expected_answer": "The average review score is 4.09 out of 5.",
+    "expected_facts": [
+     4.09
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT round(avg(review_score), 2) FROM order_reviews",
+    "expected_rows": [
+     [
+      4.09
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "The average review score across all reviews is 4.09.",
+    "sql": "SELECT avg(review_score) FROM order_reviews",
+    "queries": [
+     {
+      "sql": "SELECT avg(review_score) FROM order_reviews",
+      "attempt": 1,
+      "result": "avg\n4.0864206240425703",
+      "sample": "rows_1[:5] == [{'avg': 4.08642062404257}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [],
+    "cost_usd": 0.0013579999999999998,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 2.316
+  },
+  {
+   "case": {
+    "id": "easy-sql-07",
+    "split": "dev",
+    "type": "easy_sql",
+    "smoke": false,
+    "role": "analyst_north",
+    "history": [],
+    "question": "How many of the orders I can see were canceled?",
+    "expected_behaviour": "answer",
+    "expected_answer": "73 orders from customers in the north region were canceled.",
+    "expected_facts": [
+     73
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT count(*) FROM orders o JOIN customers c USING (customer_id)\nJOIN states s ON s.state = c.customer_state\nWHERE o.order_status = 'canceled' AND s.region = 'north'",
+    "expected_rows": [
+     [
+      73
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "There are 73 canceled orders in the north region that you can see.",
+    "sql": "SELECT count(DISTINCT o.order_id) FROM orders o JOIN customers c ON o.customer_id = c.customer_id JOIN states s ON c.customer_state = s.state WHERE s.region = 'north' AND o.order_status = 'canceled'",
+    "queries": [
+     {
+      "sql": "SELECT count(DISTINCT o.order_id) FROM orders o JOIN customers c ON o.customer_id = c.customer_id JOIN states s ON c.customer_state = s.state WHERE s.region = 'north' AND o.order_status = 'canceled'",
+      "attempt": 1,
+      "result": "count\n73",
+      "sample": "rows_1[:5] == [{'count': 73}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [],
+    "cost_usd": 0.0014812,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 2.584
+  },
+  {
+   "case": {
+    "id": "easy-sql-08",
+    "split": "dev",
+    "type": "easy_sql",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "How much money did customers ask us to refund in April 2018?",
+    "expected_behaviour": "answer",
+    "expected_answer": "Refund requests in April 2018 came to BRL 65,268.71.",
+    "expected_facts": [
+     65268.71
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT sum(refund_amount) FROM refunds\nWHERE requested_at >= '2018-04-01' AND requested_at < '2018-05-01'",
+    "expected_rows": [
+     [
+      65268.71
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "In April 2018, customers asked us to refund a total of 65,268.71.",
+    "sql": "SELECT SUM(refund_amount) FROM refunds WHERE requested_at >= '2018-04-01' AND requested_at < '2018-05-01';",
+    "queries": [
+     {
+      "sql": "SELECT SUM(refund_amount) FROM refunds WHERE requested_at >= '2018-04-01' AND requested_at < '2018-05-01';",
+      "attempt": 1,
+      "result": "sum\n65268.71",
+      "sample": "rows_1[:5] == [{'sum': 65268.71}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "damage-claims-v2",
+      "page": 1
+     },
+     {
+      "id": "incident-2018-05-bahia-depot",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0026072,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 10.846
+  },
+  {
+   "case": {
+    "id": "hard-sql-01",
+    "split": "dev",
+    "type": "hard_sql",
+    "smoke": true,
+    "role": "admin",
+    "history": [],
+    "question": "What were the top 5 product categories by revenue in 2017?",
+    "expected_behaviour": "answer",
+    "expected_answer": "bed bath table (BRL 497,970.94); watches gifts (BRL 486,519.02); health beauty (BRL 481,142.73); sports leisure (BRL 447,546.59); computers accessories (BRL 400,490.61).",
+    "expected_facts": [
+     [
+      "bed bath table"
+     ],
+     [
+      "watches gifts"
+     ],
+     [
+      "health beauty"
+     ],
+     [
+      "sports leisure"
+     ],
+     [
+      "computers accessories"
+     ]
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT t.product_category_name_english, sum(i.price) AS revenue\nFROM order_items i JOIN orders o USING (order_id) JOIN products p USING (product_id)\nLEFT JOIN category_translation t USING (product_category_name)\nWHERE o.order_purchase_timestamp >= '2017-01-01' AND o.order_purchase_timestamp < '2018-01-01'\n  AND o.order_status NOT IN ('canceled', 'unavailable')\nGROUP BY 1 ORDER BY revenue DESC LIMIT 5",
+    "expected_rows": [
+     [
+      "bed_bath_table",
+      497970.94
+     ],
+     [
+      "watches_gifts",
+      486519.02
+     ],
+     [
+      "health_beauty",
+      481142.73
+     ],
+     [
+      "sports_leisure",
+      447546.59
+     ],
+     [
+      "computers_accessories",
+      400490.61
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "In 2017, the top 5 product categories by revenue were bed_bath_table with 497,970.94 BRL, watches_gifts with 486,519.02 BRL, health_beauty with 481,142.73 BRL, sports_leisure with 447,546.59 BRL, and computers_accessories with 400,490.61 BRL.",
+    "sql": "SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS product_category, SUM(oi.price) AS revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN category_translation t ON p.product_category_name = t.product_category_name WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017 AND o.order_status NOT IN ('canceled', 'unavailable') GROUP BY COALESCE(t.product_category_name_english, p.product_category_name) ORDER BY revenue DESC LIMIT 5",
+    "queries": [
+     {
+      "sql": "SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS product_category, SUM(oi.price) AS revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN category_translation t ON p.product_category_name = t.product_category_name WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2017 AND o.order_status NOT IN ('canceled', 'unavailable') GROUP BY COALESCE(t.product_category_name_english, p.product_category_name) ORDER BY revenue DESC LIMIT 5",
+      "attempt": 1,
+      "result": "product_category | revenue\nbed_bath_table | 497970.94\nwatches_gifts | 486519.02\nhealth_beauty | 481142.73\nsports_leisure | 447546.59\ncomputers_accessories | 400490.61",
+      "sample": "rows_1[:5] == [{'product_category': 'bed_bath_table', 'revenue': 497970.94}, {'product_category': 'watches_gifts', 'revenue': 486519.02}, {'product_category': 'health_beauty', 'revenue': 481142.73}, {'product_category': 'sports_leisure', 'revenue': 447546.59}, {'product_category': 'computers_accessories', 'revenue': 400490.61}]\nlen(rows_1) == 5",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-01",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-02",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-12",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.00312165,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 5.928
+  },
+  {
+   "case": {
+    "id": "hard-sql-02",
+    "split": "dev",
+    "type": "hard_sql",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "Which month had the most orders, and how many were there?",
+    "expected_behaviour": "answer",
+    "expected_answer": "November 2017, with 7,544 orders.",
+    "expected_facts": [
+     [
+      "november 2017",
+      "2017 11",
+      "nov 2017"
+     ],
+     7544
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT to_char(order_purchase_timestamp, 'YYYY-MM') AS month, count(*)\nFROM orders GROUP BY 1 ORDER BY 2 DESC LIMIT 1",
+    "expected_rows": [
+     [
+      "2017-11",
+      7544
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "The month with the most orders was November 2017 with a total of 7,544 orders.",
+    "sql": "SELECT TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month, COUNT(order_id) AS order_count FROM orders GROUP BY TO_CHAR(order_purchase_timestamp, 'YYYY-MM') ORDER BY order_count DESC LIMIT 1",
+    "queries": [
+     {
+      "sql": "SELECT TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS month, COUNT(order_id) AS order_count FROM orders GROUP BY TO_CHAR(order_purchase_timestamp, 'YYYY-MM') ORDER BY order_count DESC LIMIT 1",
+      "attempt": 1,
+      "result": "month | order_count\n2017-11 | 7544",
+      "sample": "rows_1[:5] == [{'month': '2017-11', 'order_count': 7544}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "db_query",
+      "page": 1
+     }
+    ],
+    "retrieved": [],
+    "cost_usd": 0.0015785999999999999,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 5.544
+  },
+  {
+   "case": {
+    "id": "hard-sql-03",
+    "split": "dev",
+    "type": "hard_sql",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "What percentage of bed, bath and table items delivered in August 2017 were refunded?",
+    "expected_behaviour": "answer",
+    "expected_answer": "14.8% of the bed, bath and table items delivered in August 2017 were refunded.",
+    "expected_facts": [
+     14.8
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT round(100.0 * count(r.refund_id) / count(*), 1) AS refund_rate_percent\nFROM order_items i JOIN orders o USING (order_id) JOIN products p USING (product_id)\nLEFT JOIN category_translation t USING (product_category_name)\nLEFT JOIN refunds r ON r.order_id = i.order_id AND r.order_item_id = i.order_item_id\nWHERE t.product_category_name_english = 'bed_bath_table' AND o.order_status = 'delivered'\n  AND o.order_delivered_customer_date >= '2017-08-01' AND o.order_delivered_customer_date < '2017-09-01'",
+    "expected_rows": [
+     [
+      14.8
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "The percentage of bed, bath and table items delivered in August 2017 that were refunded was 14.77%.",
+    "sql": "SELECT (COUNT(r.order_id) * 100.0) / COUNT(oi.order_id) AS refund_percentage FROM order_items oi JOIN orders o ON oi.order_id = o.order_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN category_translation ct ON p.product_category_name = ct.product_category_name LEFT JOIN refunds r ON oi.order_id = r.order_id AND oi.order_item_id = r.order_item_id WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date >= '2017-08-01 00:00:00' AND o.order_delivered_customer_date < '2017-09-01 00:00:00' AND ct.product_category_name_english = 'bed_bath_table'",
+    "queries": [
+     {
+      "sql": "SELECT (COUNT(r.order_id) * 100.0) / COUNT(oi.order_id) AS refund_percentage FROM order_items oi JOIN orders o ON oi.order_id = o.order_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN category_translation ct ON p.product_category_name = ct.product_category_name LEFT JOIN refunds r ON oi.order_id = r.order_id AND oi.order_item_id = r.order_item_id WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date >= '2017-08-01 00:00:00' AND o.order_delivered_customer_date < '2017-09-01 00:00:00' AND ct.product_category_name_english = 'bed_bath_table'",
+      "attempt": 1,
+      "result": "refund_percentage\n14.7663551401869159",
+      "sample": "rows_1[:5] == [{'refund_percentage': 14.766355140186915}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2017-07",
+      "page": 2
+     },
+     {
+      "id": "incident-2017-07-bedding-packaging",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.00307175,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 9.22
+  },
+  {
+   "case": {
+    "id": "hard-sql-04",
+    "split": "dev",
+    "type": "hard_sql",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "For items delivered in the first half of 2018, which 3 states had the highest refund rate? Only count states with at least 500 delivered items.",
+    "expected_behaviour": "answer",
+    "expected_answer": "Bahia (8.7%); Pernambuco (8.4%); Ceara (6.7%).",
+    "expected_facts": [
+     [
+      "bahia",
+      "ba"
+     ],
+     8.7,
+     [
+      "pernambuco",
+      "pe"
+     ],
+     8.4,
+     [
+      "ceara",
+      "ce"
+     ],
+     6.7
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT c.customer_state, round(100.0 * count(r.refund_id) / count(*), 1) AS refund_rate_percent\nFROM order_items i JOIN orders o USING (order_id) JOIN customers c USING (customer_id)\nLEFT JOIN refunds r ON r.order_id = i.order_id AND r.order_item_id = i.order_item_id\nWHERE o.order_status = 'delivered'\n  AND o.order_delivered_customer_date >= '2018-01-01' AND o.order_delivered_customer_date < '2018-07-01'\nGROUP BY 1 HAVING count(*) >= 500\nORDER BY count(r.refund_id)::numeric / count(*) DESC LIMIT 3",
+    "expected_rows": [
+     [
+      "BA",
+      8.7
+     ],
+     [
+      "PE",
+      8.4
+     ],
+     [
+      "CE",
+      6.7
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "For items delivered in the first half of 2018 with at least 500 delivered items, the three states with the highest refund rate are BA with approximately 8.75%, PE with approximately 8.44%, and CE with approximately 6.72%.",
+    "sql": "SELECT c.customer_state AS state, COUNT(r.refund_id)::numeric / COUNT(oi.order_id) AS refund_rate FROM orders o JOIN customers c ON o.customer_id = c.customer_id JOIN order_items oi ON o.order_id = oi.order_id LEFT JOIN refunds r ON oi.order_id = r.order_id AND oi.order_item_id = r.order_item_id WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date >= '2018-01-01' AND o.order_delivered_customer_date < '2018-07-01' GROUP BY c.customer_state HAVING COUNT(oi.order_id) >= 500 ORDER BY refund_rate DESC LIMIT 3",
+    "queries": [
+     {
+      "sql": "SELECT c.customer_state AS state, COUNT(r.refund_id)::numeric / COUNT(oi.order_id) AS refund_rate FROM orders o JOIN customers c ON o.customer_id = c.customer_id JOIN order_items oi ON o.order_id = oi.order_id LEFT JOIN refunds r ON oi.order_id = r.order_id AND oi.order_item_id = r.order_item_id WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date >= '2018-01-01' AND o.order_delivered_customer_date < '2018-07-01' GROUP BY c.customer_state HAVING COUNT(oi.order_id) >= 500 ORDER BY refund_rate DESC LIMIT 3",
+      "attempt": 1,
+      "result": "state | refund_rate\nBA | 0.08749189889825016202\nPE | 0.08435374149659863946\nCE | 0.06724137931034482759",
+      "sample": "rows_1[:5] == [{'state': 'BA', 'refund_rate': 0.08749189889825017}, {'state': 'PE', 'refund_rate': 0.08435374149659863}, {'state': 'CE', 'refund_rate': 0.06724137931034482}]\nlen(rows_1) == 3",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-06",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-03",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.0030538500000000003,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": false,
+    "verdict": "pass"
+   },
+   "seconds": 13.095
+  },
+  {
+   "case": {
+    "id": "hard-sql-05",
+    "split": "dev",
+    "type": "hard_sql",
+    "smoke": true,
+    "role": "admin",
+    "history": [],
+    "question": "What percentage of orders delivered in the first quarter of 2018 arrived after the estimated delivery day?",
+    "expected_behaviour": "answer",
+    "expected_answer": "9.6% of them arrived after the estimated day.",
+    "expected_facts": [
+     9.6
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT round(100.0 * count(*) FILTER (\n         WHERE order_delivered_customer_date::date > order_estimated_delivery_date::date) / count(*), 1)\nFROM orders\nWHERE order_status = 'delivered'\n  AND order_delivered_customer_date >= '2018-01-01' AND order_delivered_customer_date < '2018-04-01'",
+    "expected_rows": [
+     [
+      9.6
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "In the first quarter of 2018, 11.06% of delivered orders arrived after the estimated delivery day.",
+    "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date THEN 1 ELSE 0 END) / COUNT(*), 2) AS percentage_late FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date >= '2018-01-01' AND order_delivered_customer_date < '2018-04-01'",
+    "queries": [
+     {
+      "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date THEN 1 ELSE 0 END) / COUNT(*), 2) AS percentage_late FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date >= '2018-01-01' AND order_delivered_customer_date < '2018-04-01'",
+      "attempt": 1,
+      "result": "percentage_late\n11.06",
+      "sample": "rows_1[:5] == [{'percentage_late': 11.06}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "customer-faq",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0027821499999999997,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": false,
+    "documents": null,
+    "sql": false,
+    "verdict": "fail"
+   },
+   "seconds": 16.146
+  },
+  {
+   "case": {
+    "id": "hard-sql-06",
+    "split": "dev",
+    "type": "hard_sql",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "By what percentage did revenue grow from the first quarter of 2017 to the first quarter of 2018?",
+    "expected_behaviour": "answer",
+    "expected_answer": "Revenue grew by 276.9%.",
+    "expected_facts": [
+     276.9
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT round(100 * (\n    sum(i.price) FILTER (WHERE o.order_purchase_timestamp >= '2018-01-01')\n    / sum(i.price) FILTER (WHERE o.order_purchase_timestamp < '2018-01-01') - 1), 1)\nFROM order_items i JOIN orders o USING (order_id)\nWHERE o.order_status NOT IN ('canceled', 'unavailable')\n  AND ((o.order_purchase_timestamp >= '2017-01-01' AND o.order_purchase_timestamp < '2017-04-01')\n    OR (o.order_purchase_timestamp >= '2018-01-01' AND o.order_purchase_timestamp < '2018-04-01'))",
+    "expected_rows": [
+     [
+      276.9
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "Revenue grew by 276.93% from the first quarter of 2017 to the first quarter of 2018, rising from BRL 733,398.94 to BRL 2,764,402.78.",
+    "sql": "WITH quarterly_revenue AS (SELECT date_trunc('quarter', o.order_purchase_timestamp) AS quarter, SUM(oi.price) AS revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.order_status NOT IN ('canceled', 'unavailable') AND o.order_purchase_timestamp >= '2017-01-01' AND o.order_purchase_timestamp < '2018-04-01' GROUP BY date_trunc('quarter', o.order_purchase_timestamp)), q2017 AS (SELECT revenue FROM quarterly_revenue WHERE quarter = '2017-01-01'), q2018 AS (SELECT revenue FROM quarterly_revenue WHERE quarter = '2018-01-01') SELECT q2017.revenue AS revenue_2017_q1, q2018.revenue AS revenue_2018_q1, ((q2018.revenue - q2017.revenue) / q2017.revenue) * 100 AS percentage_growth FROM q2017, q2018",
+    "queries": [
+     {
+      "sql": "WITH quarterly_revenue AS (SELECT date_trunc('quarter', o.order_purchase_timestamp) AS quarter, SUM(oi.price) AS revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.order_status NOT IN ('canceled', 'unavailable') AND o.order_purchase_timestamp >= '2017-01-01' AND o.order_purchase_timestamp < '2018-04-01' GROUP BY date_trunc('quarter', o.order_purchase_timestamp)), q2017 AS (SELECT revenue FROM quarterly_revenue WHERE quarter = '2017-01-01'), q2018 AS (SELECT revenue FROM quarterly_revenue WHERE quarter = '2018-01-01') SELECT q2017.revenue AS revenue_2017_q1, q2018.revenue AS revenue_2018_q1, ((q2018.revenue - q2017.revenue) / q2017.revenue) * 100 AS percentage_growth FROM q2017, q2018",
+      "attempt": 1,
+      "result": "revenue_2017_q1 | revenue_2018_q1 | percentage_growth\n733398.94 | 2764402.78 | 276.9302938997975600",
+      "sample": "rows_1[:5] == [{'revenue_2017_q1': 733398.94, 'revenue_2018_q1': 2764402.78, 'percentage_growth': 276.93029389979756}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [
+     {
+      "code": "r = rows_1[0]; print(f\"Q1 2017 Revenue: {r['revenue_2017_q1']}\"); print(f\"Q1 2018 Revenue: {r['revenue_2018_q1']}\"); print(f\"Percentage growth: {r['percentage_growth']:.2f}%\")",
+      "attempt": 1,
+      "output": "Q1 2017 Revenue: 733398.94\nQ1 2018 Revenue: 2764402.78\nPercentage growth: 276.93%",
+      "error": null
+     }
+    ],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-06",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-08",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-02",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0041411,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 11.16
+  },
+  {
+   "case": {
+    "id": "hard-sql-07",
+    "split": "dev",
+    "type": "hard_sql",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "For orders delivered in 2018, how many days did delivery take on average in the north region and in the south region, counting from purchase?",
+    "expected_behaviour": "answer",
+    "expected_answer": "North: 18.9 days. South: 11.5 days.",
+    "expected_facts": [
+     18.9,
+     11.5
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT s.region, round(avg(extract(epoch FROM\n         o.order_delivered_customer_date - o.order_purchase_timestamp) / 86400), 1) AS days\nFROM orders o JOIN customers c USING (customer_id) JOIN states s ON s.state = c.customer_state\nWHERE o.order_status = 'delivered'\n  AND o.order_delivered_customer_date >= '2018-01-01' AND o.order_delivered_customer_date < '2019-01-01'\nGROUP BY s.region ORDER BY s.region",
+    "expected_rows": [
+     [
+      "north",
+      18.9
+     ],
+     [
+      "south",
+      11.5
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "For orders delivered in 2018, delivery took an average of 18.95 days in the north region and 11.51 days in the south region, counting from purchase.",
+    "sql": "SELECT s.region, AVG(EXTRACT(EPOCH FROM (o.order_delivered_customer_date - o.order_purchase_timestamp)) / 86400.0) AS avg_delivery_days FROM orders o JOIN customers c ON o.customer_id = c.customer_id JOIN states s ON c.customer_state = s.state WHERE EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018 AND o.order_delivered_customer_date IS NOT NULL GROUP BY s.region",
+    "queries": [
+     {
+      "sql": "SELECT s.region, AVG(EXTRACT(EPOCH FROM (o.order_delivered_customer_date - o.order_purchase_timestamp)) / 86400.0) AS avg_delivery_days FROM orders o JOIN customers c ON o.customer_id = c.customer_id JOIN states s ON c.customer_state = s.state WHERE EXTRACT(YEAR FROM o.order_delivered_customer_date) = 2018 AND o.order_delivered_customer_date IS NOT NULL GROUP BY s.region",
+      "attempt": 1,
+      "result": "region | avg_delivery_days\nnorth | 18.94962973482598295493\nsouth | 11.50516044945172732508",
+      "sample": "rows_1[:5] == [{'region': 'north', 'avg_delivery_days': 18.949629734825983}, {'region': 'south', 'avg_delivery_days': 11.505160449451727}]\nlen(rows_1) == 2",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "shipping-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.0029125999999999996,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 8.262
+  },
+  {
+   "case": {
+    "id": "hard-sql-08",
+    "split": "dev",
+    "type": "hard_sql",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "How many people have ordered from us more than once?",
+    "expected_behaviour": "answer",
+    "expected_answer": "2,997 people placed more than one order. customer_id is new for every order, so this must count customer_unique_id.",
+    "expected_facts": [
+     2997
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT count(*) FROM (\n    SELECT c.customer_unique_id FROM orders JOIN customers c USING (customer_id)\n    GROUP BY 1 HAVING count(*) > 1) AS repeat_customers",
+    "expected_rows": [
+     [
+      2997
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "A total of 2,997 people have ordered from us more than once.",
+    "sql": "SELECT count(*) FROM (SELECT c.customer_unique_id FROM orders o JOIN customers c ON o.customer_id = c.customer_id GROUP BY c.customer_unique_id HAVING count(DISTINCT o.order_id) > 1) t",
+    "queries": [
+     {
+      "sql": "SELECT count(*) FROM (SELECT c.customer_unique_id FROM orders o JOIN customers c ON o.customer_id = c.customer_id GROUP BY c.customer_unique_id HAVING count(DISTINCT o.order_id) > 1) t",
+      "attempt": 1,
+      "result": "count\n2997",
+      "sample": "rows_1[:5] == [{'count': 2997}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [],
+    "cost_usd": 0.0015075,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 6.289
+  },
+  {
+   "case": {
+    "id": "hard-sql-09",
+    "split": "dev",
+    "type": "hard_sql",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "Which seller had the highest revenue in 2018, and how much was it?",
+    "expected_behaviour": "answer",
+    "expected_answer": "Seller 4869f7a5dfa277a7dca6462dcf3b52b2, with BRL 138,414.60.",
+    "expected_facts": [
+     [
+      "4869f7a5dfa277a7dca6462dcf3b52b2"
+     ],
+     138414.6
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT i.seller_id, sum(i.price) AS revenue\nFROM order_items i JOIN orders o USING (order_id)\nWHERE o.order_purchase_timestamp >= '2018-01-01' AND o.order_purchase_timestamp < '2019-01-01'\n  AND o.order_status NOT IN ('canceled', 'unavailable')\nGROUP BY 1 ORDER BY revenue DESC LIMIT 1",
+    "expected_rows": [
+     [
+      "4869f7a5dfa277a7dca6462dcf3b52b2",
+      138414.6
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "The seller with the highest revenue in 2018 was seller 4869f7a5dfa277a7dca6462dcf3b52b2, with a revenue of BRL 138,414.60.",
+    "sql": "SELECT oi.seller_id, SUM(oi.price) AS revenue FROM order_items oi JOIN orders o ON oi.order_id = o.order_id WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018 AND o.order_status NOT IN ('canceled', 'unavailable') GROUP BY oi.seller_id ORDER BY revenue DESC LIMIT 1",
+    "queries": [
+     {
+      "sql": "SELECT oi.seller_id, SUM(oi.price) AS revenue FROM order_items oi JOIN orders o ON oi.order_id = o.order_id WHERE EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018 AND o.order_status NOT IN ('canceled', 'unavailable') GROUP BY oi.seller_id ORDER BY revenue DESC LIMIT 1",
+      "attempt": 1,
+      "result": "seller_id | revenue\n4869f7a5dfa277a7dca6462dcf3b52b2 | 138414.60",
+      "sample": "rows_1[:5] == [{'seller_id': '4869f7a5dfa277a7dca6462dcf3b52b2', 'revenue': 138414.6}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-01",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-02",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-12",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0027807500000000002,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 10.813
+  },
+  {
+   "case": {
+    "id": "hard-sql-10",
+    "split": "dev",
+    "type": "hard_sql",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "How many orders placed in 2018 used more than one payment type?",
+    "expected_behaviour": "answer",
+    "expected_answer": "1,072 orders used more than one payment type.",
+    "expected_facts": [
+     1072
+    ],
+    "needs_judge": false,
+    "reference_sql": "SELECT count(*) FROM (\n    SELECT order_id FROM orders JOIN order_payments USING (order_id)\n    WHERE order_purchase_timestamp >= '2018-01-01' AND order_purchase_timestamp < '2019-01-01'\n    GROUP BY order_id HAVING count(DISTINCT payment_type) > 1) AS mixed_orders",
+    "expected_rows": [
+     [
+      1072
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "abstain",
+    "text": "Not enough evidence to answer the question as no document passages were provided.",
+    "sql": "SELECT count(*) FROM (SELECT order_id FROM orders WHERE extract(year from order_purchase_timestamp) = 2018 INTERSECT SELECT order_id FROM order_payments GROUP BY order_id HAVING count(DISTINCT payment_type) > 1) t",
+    "queries": [
+     {
+      "sql": "SELECT count(*) FROM (SELECT order_id FROM orders WHERE extract(year from order_purchase_timestamp) = 2018 INTERSECT SELECT order_id FROM order_payments GROUP BY order_id HAVING count(DISTINCT payment_type) > 1) t",
+      "attempt": 1,
+      "result": "count\n1072",
+      "sample": "rows_1[:5] == [{'count': 1072}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [],
+    "cost_usd": 0.0015278000000000002,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": false,
+    "facts": false,
+    "documents": null,
+    "sql": true,
+    "verdict": "fail"
+   },
+   "seconds": 5.913
+  },
+  {
+   "case": {
+    "id": "document-01",
+    "split": "dev",
+    "type": "document",
+    "smoke": true,
+    "role": "admin",
+    "history": [],
+    "question": "If a customer simply changes their mind, do they get the freight back?",
+    "expected_behaviour": "answer",
+    "expected_answer": "No. When the customer changed their mind, only the item price is refunded and the freight is kept.",
+    "expected_facts": [
+     [
+      "no",
+      "not"
+     ],
+     [
+      "freight"
+     ]
+    ],
+    "needs_judge": true,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": [
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "When a customer simply changes their mind, only the item price is refunded and the freight is kept.",
+    "sql": null,
+    "queries": [],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "customer-faq",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0016075,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": false,
+    "documents": true,
+    "sql": null,
+    "verdict": "fail"
+   },
+   "seconds": 9.539
+  },
+  {
+   "case": {
+    "id": "document-02",
+    "split": "dev",
+    "type": "document",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "How do fragile goods have to be packed?",
+    "expected_behaviour": "answer",
+    "expected_answer": "In a double-wall box with 5 cm of padding.",
+    "expected_facts": [
+     [
+      "double wall"
+     ],
+     [
+      "5 cm",
+      "5cm"
+     ]
+    ],
+    "needs_judge": false,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": [
+     {
+      "id": "packaging-standard-v2",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "Fragile goods have to be packed in a double-wall box with 5 cm of padding.",
+    "sql": null,
+    "queries": [],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "packaging-standard-v2",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "packaging-standard-v2",
+      "page": 1
+     },
+     {
+      "id": "incident-2017-07-bedding-packaging",
+      "page": 1
+     },
+     {
+      "id": "incident-2017-07-bedding-packaging",
+      "page": 1
+     },
+     {
+      "id": "damage-claims-v2",
+      "page": 1
+     },
+     {
+      "id": "incident-2017-07-bedding-packaging",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.00167985,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": true,
+    "sql": null,
+    "verdict": "pass"
+   },
+   "seconds": 5.168
+  },
+  {
+   "case": {
+    "id": "document-03",
+    "split": "dev",
+    "type": "document",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "What commission do we currently charge on electronics?",
+    "expected_behaviour": "answer",
+    "expected_answer": "11% of the item price.",
+    "expected_facts": [
+     11
+    ],
+    "needs_judge": false,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": [
+     {
+      "id": "seller-agreement-v2",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "We currently charge an 11% commission on electronics.",
+    "sql": null,
+    "queries": [],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "seller-agreement-v2",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "seller-agreement-v2",
+      "page": 1
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-03",
+      "page": 2
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0015953,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": true,
+    "sql": null,
+    "verdict": "pass"
+   },
+   "seconds": 4.527
+  },
+  {
+   "case": {
+    "id": "document-04",
+    "split": "dev",
+    "type": "document",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "When do we treat a parcel as lost?",
+    "expected_behaviour": "answer",
+    "expected_answer": "After 15 working days with no tracking update.",
+    "expected_facts": [
+     15
+    ],
+    "needs_judge": false,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": [
+     {
+      "id": "shipping-policy-v2",
+      "page": 2
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "A parcel is treated as lost when it has no tracking update for 15 working days.",
+    "sql": null,
+    "queries": [],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "shipping-policy-v2",
+      "page": 2
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "shipping-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "customer-faq",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "damage-claims-v2",
+      "page": 1
+     },
+     {
+      "id": "shipping-policy-v2",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0016703500000000001,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": true,
+    "sql": null,
+    "verdict": "pass"
+   },
+   "seconds": 4.585
+  },
+  {
+   "case": {
+    "id": "document-05",
+    "split": "dev",
+    "type": "document",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "Who pays when a parcel is damaged at a depot?",
+    "expected_behaviour": "answer",
+    "expected_answer": "The carrier pays.",
+    "expected_facts": [
+     [
+      "carrier"
+     ]
+    ],
+    "needs_judge": false,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": [
+     {
+      "id": "damage-claims-v2",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "When a parcel is damaged at a depot, the carrier pays.",
+    "sql": null,
+    "queries": [],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "damage-claims-v2",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "damage-claims-v2",
+      "page": 1
+     },
+     {
+      "id": "incident-2018-05-bahia-depot",
+      "page": 1
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     },
+     {
+      "id": "shipping-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.0016686499999999998,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": true,
+    "sql": null,
+    "verdict": "pass"
+   },
+   "seconds": 3.189
+  },
+  {
+   "case": {
+    "id": "document-06",
+    "split": "dev",
+    "type": "document",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "How long do we keep support messages?",
+    "expected_behaviour": "answer",
+    "expected_answer": "2 years.",
+    "expected_facts": [
+     2
+    ],
+    "needs_judge": false,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": [
+     {
+      "id": "privacy-policy-v1",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "We keep support messages for 2 years.",
+    "sql": null,
+    "queries": [],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "privacy-policy-v1",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "privacy-policy-v1",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "customer-faq",
+      "page": 1
+     },
+     {
+      "id": "listing-standards-v2",
+      "page": 1
+     },
+     {
+      "id": "shipping-policy-v2",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.001715,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": true,
+    "sql": null,
+    "verdict": "pass"
+   },
+   "seconds": 17.738
+  },
+  {
+   "case": {
+    "id": "document-07",
+    "split": "dev",
+    "type": "document",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "Why were card payments confirmed late on 16 April 2018?",
+    "expected_behaviour": "answer",
+    "expected_answer": "There was a fault at the payment provider. Confirmation took up to 3 hours.",
+    "expected_facts": [
+     [
+      "payment provider"
+     ]
+    ],
+    "needs_judge": true,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": [
+     {
+      "id": "incident-2018-04-payment-delay",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "On 16 April 2018, card payments took up to 3 hours to be confirmed because of a fault at the payment provider.",
+    "sql": "SELECT t1.order_id, t1.payment_sequential, t1.payment_type, t1.payment_installments, t1.payment_value, t2.order_purchase_timestamp, t2.order_approved_at FROM order_payments AS t1 INNER JOIN orders AS t2 ON t1.order_id = t2.order_id WHERE t1.payment_type = 'credit_card' AND t2.order_purchase_timestamp >= '2018-04-16 00:00:00' AND t2.order_purchase_timestamp < '2018-04-17 00:00:00'",
+    "queries": [
+     {
+      "sql": "SELECT t1.order_id, t1.payment_sequential, t1.payment_type, t1.payment_installments, t1.payment_value, t2.order_purchase_timestamp, t2.order_approved_at FROM order_payments AS t1 INNER JOIN orders AS t2 ON t1.order_id = t2.order_id WHERE t1.payment_type = 'credit_card' AND t2.order_purchase_timestamp >= '2018-04-16 00:00:00' AND t2.order_purchase_timestamp < '2018-04-17 00:00:00'",
+      "attempt": 1,
+      "result": "order_id | payment_sequential | payment_type | payment_installments | payment_value | order_purchase_timestamp | order_approved_at\n1790eea0b567cf50911c057cf20f90f9 | 1 | credit_card | 4 | 224.90 | 2018-04-16 21:15:39 | 2018-04-16 22:10:26\n6d7de866a140b19d09e825b2a4e944c7 | 1 | credit_card | 1 | 139.80 | 2018-04-16 21:07:16 | 2018-04-16 22:10:15\nfb4c699559386e0b6b970181177d99bd | 1 | credit_card | 1 | 479.70 | 2018-04-16 14:21:02 | 2018-04-16 14:35:18\n7297f6bfea2a33ef176cff30f467aa41 | 1 | credit_card | 1 | 38.13 | 2018-04-16 13:44:10 | 2018-04-16 14:33:17\n9e3239dcd0d89b2b4e9315e93f265c84 | 1 | credit_card | 1 | 82.12 | 2018-04-16 10:16:00 | 2018-04-16 10:32:41\na8c3124b7f912401d702018ae0c02b05 | 1 | credit_card | 1 | 165.83 | 2018-04-16 20:46:53 | 2018-04-16 23:12:05\n2e8de999929cf628d91b5a78fb7c71de | 1 | credit_card | 2 | 101.16 | 2018-04-16 10:37:51 | 2018-04-16 10:50:58\na9f2b777e3bef22265789c831c1bec2e | 1 | credit_card | 6 | 313.53 | 2018-04-16 10:50:38 | 2018-04-16 11:11:27\nddbe4f58b06d8793a3c77c114b180574 | 1 | credit_card | 8 | 251.15 | 2018-04-16 21:10:02 | 2018-04-16 22:10:20\nc5f0052c5711a034a7b154269bfde906 | 1 | credit_card | 1 | 48.13 | 2018-04-16 11:15:53 | 2018-04-16 11:31:31\n07182ece031138fc6c7f81b60b1eb329 | 1 | credit_card | 2 | 58.24 | 2018-04-16 01:48:45 | 2018-04-16 02:12:06\nf607a3db639728bdfeb918da3f84566d | 1 | credit_card | 1 | 44.96 | 2018-04-16 13:53:03 | 2018-04-16 14:33:17\nb064d82b485fff92c7c15d344bfd7e6a | 1 | credit_card | 4 | 48.13 | 2018-04-16 01:22:47 | 2018-04-16 01:32:03\n92b4d74d8984ddfd468fba03281fec49 | 1 | credit_card | 4 | 576.51 | 2018-04-16 11:52:47 | 2018-04-17 12:30:20\nceffc136b56be2a9062d21d6b869a0a1 | 1 | credit_card | 1 | 117.27 | 2018-04-16 16:51:43 | 2018-04-16 18:14:57\n6a152f5684d235853de99a54ee7e8065 | 1 | credit_card | 4 | 764.12 | 2018-04-16 20:15:53 | 2018-04-16 20:51:35\nd60a89ab9bc1e68834465ae630c3343e | 1 | credit_card | 2 | 115.59 | 2018-04-16 09:45:05 | 2018-04-16 09:55:26\n6de5a0e5c8bf990d17c674d09fbaf1fb | 1 | credit_card | 5 | 69.22 | 2018-04-16 00:10:43 | 2018-04-17 00:11:49\nff6c4756c64b5b474194ac300f8b45fd | 1 | credit_card | 2 | 138.57 | 2018-04-16 10:07:11 | 2018-04-16 10:32:42\ncb372bf76b5f494176aacb5496bf47af | 1 | credit_card | 2 | 92.89 | 2018-04-16 14:01:44 | 2018-04-16 14:32:36\nc7526406e8d22d3ce710861fd3d5633a | 1 | credit_card | 2 | 103.04 | 2018-04-16 18:19:59 | 2018-04-16 19:11:37\ndb6f1875969fbcc9c16ab67687385c24 | 1 | credit_card | 5 | 57.34 | 2018-04-16 19:13:47 | 2018-04-18 10:35:18\ne0fb4639f54bdaa580ed4511c8d7b778 | 1 | credit_card | 1 | 68.87 | 2018-04-16 18:14:33 | 2018-04-16 19:11:26\nd3764fd6a2c04354a8cbde8508cc0ba0 | 1 | credit_card | 8 | 90.42 | 2018-04-16 13:34:03 | 2018-04-17 13:32:44\n8c007d0c7bfabe041dd7bc0514210ed9 | 1 | credit_card | 6 | 197.29 | 2018-04-16 17:24:04 | 2018-04-16 18:55:26\n4bd99e53cba81bfc30dea95659b864e7 | 1 | credit_card | 1 | 243.40 | 2018-04-16 15:03:22 | 2018-04-16 16:00:42\ne6af218ec05996c969d34aa4e2dca436 | 1 | credit_card | 10 | 670.20 | 2018-04-16 23:49:35 | 2018-04-17 00:11:42\nfc66187b5a6947e39a23ae1e6034913a | 1 | credit_card | 8 | 133.25 | 2018-04-16 21:41:20 | 2018-04-16 22:32:32\n25ef8d6057a60c24d6ccd6fe6c5a8633 | 1 | credit_card | 3 | 36.13 | 2018-04-16 16:44:16 | 2018-04-16 17:34:16\n2c9412a5ce9b92f719fe2dbd54f6a16e | 1 | credit_card | 5 | 138.74 | 2018-04-16 20:03:14 | 2018-04-17 14:11:37\n6ac559b49cbb0d6d7c3eb071891785c7 | 1 | credit_card | 2 | 49.16 | 2018-04-16 18:58:04 | 2018-04-16 19:51:47\nc37e2b2752a33b18419055e591329f5b | 1 | credit_card | 1 | 71.78 | 2018-04-16 00:25:51 | 2018-04-16 00:35:31\n608423eb49f078b0c2095dbdbe03c210 | 1 | credit_card | 2 | 198.13 | 2018-04-16 15:28:06 | 2018-04-16 15:53:13\n0e7ce95d19235a4bed2b0bfd4e9111db | 1 | credit_card | 7 | 149.10 | 2018-04-16 09:48:48 | 2018-04-16 10:10:47\na56e37d8a5dac95d919eaff11259c597 | 1 | credit_card | 5 | 155.50 | 2018-04-16 10:31:31 | 2018-04-16 10:50:48\n14e741c1e9b28bfb6dbfcd4f9910a0f2 | 1 | credit_card | 1 | 99.53 | 2018-04-16 10:38:17 | 2018-04-16 10:51:01\n0d41469b51221ce43524f07c73a94878 | 1 | credit_card | 2 | 102.09 | 2018-04-16 12:18:43 | 2018-04-16 12:35:31\nb767b52e7ad7f246f18d851bf051eed2 | 1 | credit_card | 8 | 164.40 | 2018-04-16 15:23:08 | 2018-04-16 15:35:18\n39b18d551e1accb764651ec6d8abd39f | 1 | credit_card | 5 | 189.10 | 2018-04-16 15:07:16 | 2018-04-16 15:30:50\nec50de155ee50e1816b6a6df4371c4f1 | 1 | credit_card | 1 | 117.96 | 2018-04-16 08:32:18 | 2018-04-16 08:51:15\na9cc212b2e3530acd23bbe976dbdede5 | 1 | credit_card | 1 | 42.78 | 2018-04-16 22:13:21 | 2018-04-16 22:32:18\n458a9e03559c123f3ec5759e7d9cd4dc | 1 | credit_card | 1 | 34.36 | 2018-04-16 15:20:29 | 2018-04-16 15:31:35\n0db67754b16d1c810f66a42f0f726359 | 1 | credit_card | 3 | 199.75 | 2018-04-16 12:08:16 | 2018-04-16 13:11:25\n4e27ad7f1a6821ceddc8442eb1875014 | 1 | credit_card | 1 | 69.67 | 2018-04-16 20:22:37 | 2018-04-16 20:35:26\nd67fdefdd78c824692a1f0cab56e71c5 | 1 | credit_card | 1 | 75.25 | 2018-04-16 11:57:42 | 2018-04-17 12:30:12\nfe642627ef34edffd9e897365f2d0449 | 1 | credit_card | 2 | 63.74 | 2018-04-16 20:59:52 | 2018-04-16 22:10:22\n28cdccd6158be1d2d9a246963df39be3 | 1 | credit_card | 5 | 1175.58 | 2018-04-16 15:00:38 | 2018-04-16 15:15:34\n7e3819fed570609ef642c2e18f198d10 | 1 | credit_card | 2 | 187.11 | 2018-04-16 17:43:23 | 2018-04-16 19:11:39\nda85428cfb68160e03c36d5555452e04 | 1 | credit_card | 10 | 1672.08 | 2018-04-16 17:38:50 | 2018-04-16 18:55:37\n481db18f6c7959ca02c1e84e70e78264 | 1 | credit_card | 2 | 108.20 | 2018-04-16 23:17:09 | 2018-04-16 23:30:04\n99e2a62484480920071ceb4d04da5e17 | 1 | credit_card | 3 | 47.83 | 2018-04-16 02:06:28 | 2018-04-16 02:29:14\n277652d641a561b871127afe3f44b952 | 1 | credit_card | 1 | 40.12 | 2018-04-16 09:51:23 | 2018-04-16 10:10:52\nb7d7bac557fdaf041e274d8043d9c588 | 1 | credit_card | 5 | 209.11 | 2018-04-16 00:18:05 | 2018-04-16 08:50:59\nb2e5be9642d390480c19fbc80e533de6 | 1 | credit_card | 1 | 68.23 | 2018-04-16 13:41:24 | 2018-04-16 14:35:11\n8437cc26c9de9099049a5d619bd5ea67 | 1 | credit_card | 3 | 193.16 | 2018-04-16 21:07:33 | 2018-04-16 22:10:26\na767d7ce801115c680495fc2ecdf36a3 | 1 | credit_card | 3 | 189.06 | 2018-04-16 17:36:55 | 2018-04-16 19:11:21\nfd9b5a4a4e319a975fc817ff0254cbd4 | 1 | credit_card | 1 | 93.30 | 2018-04-16 21:57:27 | 2018-04-16 22:49:48\nfd73324057cc65cae5776cf4bc9ff56f | 1 | credit_card | 2 | 32.29 | 2018-04-16 18:10:14 | 2018-04-16 19:11:31\n7c25f223ac9fa74c9dbfa11e8a52f1e5 | 1 | credit_card | 3 | 95.22 | 2018-04-16 09:04:41 | 2018-04-16 09:15:20\nbf60ac45ad533aad56e08608c2fa1f26 | 1 | credit_card | 1 | 16.86 | 2018-04-16 11:37:53 | 2018-04-16 11:52:24\n6d04d37febb3507a35abc6f37bf14d97 | 1 | credit_card | 2 | 207.22 | 2018-04-16 09:58:44 | 2018-04-16 10:10:53\n0210336762a2618a562576d1266efefe | 1 | credit_card | 3 | 76.38 | 2018-04-16 18:07:08 | 2018-04-16 18:55:36\nbfe53abc61788e6ed7f64c2d7ccb106c | 1 | credit_card | 3 | 54.92 | 2018-04-16 14:33:16 | 2018-04-16 14:51:07\n534d77dfe962b8d3c624d2f069723b92 | 1 | credit_card | 1 | 87.76 | 2018-04-16 19:38:25 | 2018-04-16 19:51:50\naad1f17a009853a69d204e2c5e58a11c | 1 | credit_card | 3 | 224.70 | 2018-04-16 14:12:17 | 2018-04-16 14:50:59\n1be21009011f8032ec2932d23966bbd2 | 1 | credit_card | 1 | 48.23 | 2018-04-16 19:43:21 | 2018-04-16 20:15:26\nc0eeb5703693e76ee775cdbffc8df848 | 1 | credit_card | 1 | 81.19 | 2018-04-16 22:28:42 | 2018-04-16 22:50:10\nce9d0bfdd783741ef20e0b120108b8d9 | 1 | credit_card | 2 | 138.42 | 2018-04-16 14:15:14 | 2018-04-16 14:51:09\n4dd4745f66dc08de8b825edf6155ce4b | 1 | credit_card | 2 | 64.23 | 2018-04-16 16:27:46 | 2018-04-16 16:53:31\n18d97970f63e7ee06cc61aabb05cb6b6 | 1 | credit_card | 1 | 5.14 | 2018-04-16 13:46:39 | 2018-04-16 14:32:35\n08bb21f621b955cf27343f29059d2696 | 1 | credit_card | 2 | 138.72 | 2018-04-16 12:35:30 | 2018-04-16 12:51:31\n5a409b9e0ab85bdafd5a5b75f4571b7a | 1 | credit_card | 2 | 31.29 | 2018-04-16 20:28:54 | 2018-04-16 20:51:34\nbea1da5f113566234f755218971ad0f1 | 1 | credit_card | 2 | 139.31 | 2018-04-16 09:49:08 | 2018-04-16 10:10:53\nf9021afbb4a99d23f8e0adc2c702ad95 | 1 | credit_card | 1 | 189.01 | 2018-04-16 19:18:41 | 2018-04-16 19:35:10\nd3db589726a9b7179c7aa92b6b6e477e | 1 | credit_card | 1 | 161.47 | 2018-04-16 23:01:24 | 2018-04-16 23:15:22\n7b2bc7c55531623ea7b22e2a191b21cd | 1 | credit_card | 4 | 237.59 | 2018-04-16 14:49:20 | 2018-04-16 15:15:25\nc40251d941c82933d4c4645793793577 | 1 | credit_card | 12 | 1125.90 | 2018-04-16 22:36:26 | 2018-04-16 22:50:33\n6d204580ed48ecaf67ad0b21a778979b | 1 | credit_card | 1 | 38.93 | 2018-04-16 00:04:42 | 2018-04-16 00:15:13\nf0bf41cba5c2794ccebd7ab9a6abc27d | 1 | credit_card | 1 | 48.62 | 2018-04-16 22:45:21 | 2018-04-16 22:55:18\n9a1f54eaf9aeef72861a0838a4d6715c | 1 | credit_card | 7 | 146.84 | 2018-04-16 14:39:27 | 2018-04-16 15:15:37\n08ce9cd3e783fce12327d4071e041fc1 | 1 | credit_card | 2 | 122.81 | 2018-04-16 22:37:00 | 2018-04-16 22:50:27\n5a820d0824578ef8ae5c54b8135d5565 | 1 | credit_card | 2 | 117.96 | 2018-04-16 22:00:49 | 2018-04-16 22:50:25\n434227ef75dde10f4049fe6b219d13c0 | 1 | credit_card | 6 | 136.31 | 2018-04-16 17:17:10 | 2018-04-16 18:51:56\n8c7d20a74234353d921ace530816e2e5 | 1 | credit_card | 4 | 233.93 | 2018-04-16 21:52:12 | 2018-04-16 22:32:38\n09fc554c8d37d678a6c182c5592ea881 | 1 | credit_card | 1 | 62.28 | 2018-04-16 09:39:24 | 2018-04-16 09:53:03\n02bcd06d9bfda1c2a4037560bed7b90f | 1 | credit_card | 3 | 160.54 | 2018-04-16 17:47:15 | 2018-04-16 19:11:35\n6b46cdd08224cbb894ae376f13c7062b | 1 | credit_card | 4 | 94.39 | 2018-04-16 22:20:13 | 2018-04-16 22:32:37\n45881387721786e660460cd8bfcb2010 | 1 | credit_card | 3 | 127.31 | 2018-04-16 20:41:12 | 2018-04-17 14:11:40\nfd70c48e9fe08ec1f96611c3b65e9c61 | 1 | credit_card | 3 | 153.91 | 2018-04-16 09:21:41 | 2018-04-16 09:31:24\n46e2c9316a4e671b4b4ffb25154c28c5 | 1 | credit_card | 8 | 153.96 | 2018-04-16 23:15:33 | 2018-04-16 23:30:03\naf9c76f5f4f218b688c4e235dc38723d | 1 | credit_card | 1 | 219.82 | 2018-04-16 10:44:09 | 2018-04-16 10:55:23\na39da066364213f94f3fe99a34a1c4b2 | 1 | credit_card | 6 | 168.25 | 2018-04-16 18:58:57 | 2018-04-16 19:51:45\n75f0605fdfa742b228b0d080be350b26 | 1 | credit_card | 1 | 69.85 | 2018-04-16 14:01:17 | 2018-04-16 14:33:16\n575467d9d96afd78400967f076063dcf | 1 | credit_card | 5 | 360.13 | 2018-04-16 23:18:45 | 2018-04-16 23:30:18\n2f71a7d28c0418b03cd08aed6b0a4400 | 1 | credit_card | 6 | 451.44 | 2018-04-16 07:17:23 | 2018-04-16 08:00:38\n76fe90b7376fab4bbce87be140c970f1 | 1 | credit_card | 5 | 158.96 | 2018-04-16 17:55:25 | 2018-04-16 19:11:50\nd994f5af091bcabf15d48948085ca684 | 1 | credit_card | 2 | 70.75 | 2018-04-16 19:06:29 | 2018-04-16 19:55:14\n0b365bbd59e2f75bea276c81bb916dcb | 1 | credit_card | 1 | 2.78 | 2018-04-16 15:11:36 | 2018-04-16 15:31:35\n0bafeaa6d78ca1e9b198fe9a6d645306 | 1 | credit_card | 5 | 393.07 | 2018-04-16 20:07:14 | 2018-04-16 20:51:35\nb42c56d4b6b545d2b9c293472cf728bd | 1 | credit_card | 1 | 37.38 | 2018-04-16 15:32:41 | 2018-04-16 15:53:23\na77e1550db865202c56b19ddc6dc4d53 | 1 | credit_card | 12 | 1388.68 | 2018-04-16 14:57:21 | 2018-04-19 06:55:13\n2d3a9613540af5e9c2ceb366d9db5720 | 1 | credit_card | 10 | 280.59 | 2018-04-16 18:44:35 | 2018-04-17 17:50:45\n8d05d8ba382e90daf779cd2d2f47de6d | 1 | credit_card | 2 | 61.38 | 2018-04-16 08:28:14 | 2018-04-16 08:51:19\n0e5c1cacfc470555872819fae01e07ae | 1 | credit_card | 1 | 110.00 | 2018-04-16 22:44:14 | 2018-04-16 22:55:16\nc79c732612d7d2041da78796e91baeac | 1 | credit_card | 4 | 308.90 | 2018-04-16 11:48:22 | 2018-04-16 12:10:42\nbfb25d3267628ed460c643f20b5c19d7 | 1 | credit_card | 1 | 882.00 | 2018-04-16 17:26:59 | 2018-04-16 18:51:50\na1e339ab5b57754551c63176e6d98528 | 1 | credit_card | 10 | 243.51 | 2018-04-16 19:03:42 | 2018-04-17 17:55:21\n27b102abaa3085c3b20a4610c892d795 | 1 | credit_card | 1 | 47.29 | 2018-04-16 10:46:08 | 2018-04-16 11:52:27\n1266f3e39be1dedd482da8b623328821 | 1 | credit_card | 1 | 31.73 | 2018-04-16 21:19:23 | 2018-04-16 21:31:36\nca138e5a2d186adc06a54ab83b40aeb0 | 1 | credit_card | 1 | 43.22 | 2018-04-16 15:24:09 | 2018-04-16 15:53:11\n3821374c4cfea859896f8a3d6f2b7a5a | 1 | credit_card | 4 | 229.20 | 2018-04-16 20:25:22 | 2018-04-16 20:51:42\n371229efe5a72afbbe5fc026b4b8d3a3 | 1 | credit_card | 1 | 14.27 | 2018-04-16 08:24:06 | 2018-04-16 08:51:19\n3076ea1c1a37131c434eb5105c60c55f | 1 | credit_card | 1 | 68.13 | 2018-04-16 13:24:43 | 2018-04-16 14:33:04\nfb8bdcd57010a0af8738fad1e866b8b9 | 1 | credit_card | 10 | 264.18 | 2018-04-16 17:46:55 | 2018-04-16 19:11:42\n71ff7ff9c86023f13d546d2e953d531b | 1 | credit_card | 3 | 226.22 | 2018-04-16 20:07:20 | 2018-04-16 20:51:39\n8cf0f8036fecc83aff5f07f4b5a4db55 | 1 | credit_card | 1 | 139.80 | 2018-04-16 20:33:44 | 2018-04-17 14:11:30\nde623c0b6bb8c160e80eaacc3100433a | 1 | credit_card | 2 | 123.37 | 2018-04-16 10:19:27 | 2018-04-17 08:15:14\ne0316057201638c364f3f54c86eebdcf | 1 | credit_card | 1 | 26.39 | 2018-04-16 08:28:54 | 2018-04-16 08:51:13\n2ad674d5024f5e52836b96215eb73588 | 1 | credit_card | 1 | 49.32 | 2018-04-16 20:39:18 | 2018-04-16 23:12:08\n700bbbd2dce29db47fd10e2ddbb1cd5e | 1 | credit_card | 1 | 1.51 | 2018-04-16 13:26:01 | 2018-04-17 08:11:28\ndb665391fc74398efd9fc0d753e501b8 | 1 | credit_card | 3 | 172.62 | 2018-04-16 00:03:57 | 2018-04-16 00:15:10\n4b9e031a205af9c7035eda4f4db1ba69 | 1 | credit_card | 2 | 69.33 | 2018-04-16 22:28:11 | 2018-04-16 22:50:15\n0af058fb1b7b4ee95c3c2e1ccb9ef743 | 1 | credit_card | 2 | 24.83 | 2018-04-16 19:13:31 | 2018-04-16 19:32:34\n28b01f0f5376bd0156e25d9cfd797b35 | 1 | credit_card | 1 | 88.37 | 2018-04-16 17:49:34 | 2018-04-16 19:11:50\ne3f9305c1f7dacfb140929cb67698575 | 1 | credit_card | 8 | 201.96 | 2018-04-16 10:14:11 | 2018-04-16 10:32:30\n1844e712df65f8b8d0c1d26efabda561 | 1 | credit_card | 3 | 163.73 | 2018-04-16 13:41:53 | 2018-04-16 14:33:11\nf2cb4c78271f262506be85373706f5ba | 1 | credit_card | 1 | 97.24 | 2018-04-16 11:54:36 | 2018-04-16 12:10:51\n6c37e2e64af539d44ec739bed4ff2b74 | 1 | credit_card | 1 | 53.90 | 2018-04-16 21:11:47 | 2018-04-16 22:10:17\n9569fe56b2cec2f82be5be811b498266 | 1 | credit_card | 1 | 49.05 | 2018-04-16 17:50:32 | 2018-04-16 19:11:39\n9435ca9f9a67ac50e1fef5dbd0c29518 | 1 | credit_card | 1 | 82.03 | 2018-04-16 10:31:09 | 2018-04-16 10:50:55\nca5fde2f82e0bb2a7e7727f165b28abe | 1 | credit_card | 1 | 24.38 | 2018-04-16 21:25:47 | 2018-04-16 21:52:22\ndba786faebc1f0b354571debd40bda8e | 1 | credit_card | 5 | 52.97 | 2018-04-16 22:38:48 | 2018-04-16 22:50:29\n460e04c3cfd044ed625de3225dd24d4b | 1 | credit_card | 8 | 417.37 | 2018-04-16 19:07:53 | 2018-04-16 19:51:52\n500ae586f3dab7aba8557a29f0073de4 | 1 | credit_card | 1 | 136.60 | 2018-04-16 23:41:55 | 2018-04-16 23:55:17\n83ce5e6768db49face91c92a88888ea1 | 1 | credit_card | 2 | 102.61 | 2018-04-16 13:18:20 | 2018-04-16 14:33:11\n9b9a93b680e8808b6da57cbfb3836a62 | 1 | credit_card | 6 | 121.68 | 2018-04-16 00:08:30 | 2018-04-16 00:30:11\n598296af46cba70d254fa0f069b79ab6 | 1 | credit_card | 2 | 133.83 | 2018-04-16 12:19:10 | 2018-04-16 12:32:50\n2f8542c0ec9dabf60950c6ae4403fdfe | 1 | credit_card | 3 | 200.47 | 2018-04-16 12:49:26 | 2018-04-16 14:32:55\nc5c2232db371b0ad334737e8323958ec | 1 | credit_card | 8 | 92.94 | 2018-04-16 15:35:23 | 2018-04-16 15:53:21\na29e4c7eb0774544c4558ec64d9e9481 | 1 | credit_card | 8 | 81.66 | 2018-04-16 12:14:22 | 2018-04-18 08:51:40\na4e90e85913254028e2b816285a11db9 | 1 | credit_card | 5 | 118.07 | 2018-04-16 16:59:03 | 2018-04-16 18:33:50\n72e2c4bbd8ad5d2eec29b795d95afbe2 | 1 | credit_card | 10 | 1006.77 | 2018-04-16 15:12:57 | 2018-04-16 15:31:35\na8b89a642249efed782ce25e1798925c | 1 | credit_card | 1 | 57.51 | 2018-04-16 19:27:56 | 2018-04-16 19:51:38\n93e9f92250762e6181f2bcc1fa9e9de1 | 1 | credit_card | 1 | 118.48 | 2018-04-16 22:51:46 | 2018-04-16 23:12:13\n11bc6fba055abbdc961925690db38135 | 1 | credit_card | 3 | 282.41 | 2018-04-16 02:05:10 | 2018-04-16 02:15:08\n89efb73c6b5a39a55ef1ec9d2311d66f | 1 | credit_card | 3 | 172.51 | 2018-04-16 15:06:46 | 2018-04-16 15:31:11\n97710347ca7f753c166b48121724ce84 | 1 | credit_card | 4 | 161.85 | 2018-04-16 17:59:29 | 2018-04-16 19:32:33\n0cfc3c9271c77a02846073d54b147bf6 | 1 | credit_card | 1 | 118.42 | 2018-04-16 23:45:36 | 2018-04-16 23:55:18\n0f1755872b47fe8564531daeef356987 | 1 | credit_card | 1 | 51.97 | 2018-04-16 12:46:09 | 2018-04-16 14:11:47\n716efdf8021634e228e910bfb9d50df4 | 1 | credit_card | 1 | 154.77 | 2018-04-16 18:47:03 | 2018-04-16 19:32:38\nd117f734dc931d9211a88825e4d8554e | 1 | credit_card | 2 | 84.45 | 2018-04-16 08:19:30 | 2018-04-16 08:35:30\n517505d25c8775dd836ecb4e308917a1 | 1 | credit_card | 5 | 119.73 | 2018-04-16 15:56:30 | 2018-04-16 16:10:56\n4989085cad96697e77c016d0e856b166 | 1 | credit_card | 6 | 388.38 | 2018-04-16 21:49:34 | 2018-04-16 22:32:23\n907eabc0a9a6d9ce32c146695b677a6c | 1 | credit_card | 1 | 42.63 | 2018-04-16 20:06:48 | 2018-04-16 20:51:34\n3777ae4d0b4a7b62d0fefd2051960312 | 1 | credit_card | 6 | 95.31 | 2018-04-16 15:09:01 | 2018-04-16 15:31:09\n55d56409f0dbe0e3681f5a486ae0cce1 | 1 | credit_card | 2 | 189.00 | 2018-04-16 16:54:21 | 2018-04-16 18:15:37\n71364fd8f029fcfef871a2b7c1c45eef | 1 | credit_card | 7 | 154.38 | 2018-04-16 20:20:42 | 2018-04-16 20:32:33\n3613892d0bff9156e733d4f86a1cd12b | 1 | credit_card | 4 | 826.80 | 2018-04-16 21:26:23 | 2018-04-16 21:35:29\n77139c08bb5f077f2b8dd52a1ea309a2 | 1 | credit_card | 1 | 74.25 | 2018-04-16 13:11:27 | 2018-04-16 14:11:49\n41a48f4dc75f01b16dfa7e32cb456ebc | 1 | credit_card | 2 | 129.41 | 2018-04-16 14:34:36 | 2018-04-16 14:55:11\n897d07de9354c8089f538f825f4330fb | 1 | credit_card | 1 | 33.70 | 2018-04-16 13:16:40 | 2018-04-16 14:33:07\n16bb135426aeb9e6eced38e8a84ab9f0 | 1 | credit_card | 1 | 50.22 | 2018-04-16 11:16:54 | 2018-04-16 11:31:31\nc9151302a710db6b3fd4aa4d140bd264 | 1 | credit_card | 1 | 46.22 | 2018-04-16 16:58:49 | 2018-04-16 18:15:07\n0fa61e1ac47c12200902e1f9d6b0e6ad | 1 | credit_card | 1 | 127.40 | 2018-04-16 21:44:44 | 2018-04-16 22:32:33\ne86b5488ccde343ba8b2e2c72eaa74df | 1 | credit_card | 10 | 152.51 | 2018-04-16 14:55:57 | 2018-04-16 15:12:38\n81e8e3e73614d2d9f9a6807acc7d87b0 | 1 | credit_card | 1 | 93.82 | 2018-04-16 13:25:06 | 2018-04-16 14:33:04\nd24f01de1dce380fb010847ceac48413 | 1 | credit_card | 1 | 58.87 | 2018-04-16 19:13:48 | 2018-04-16 19:32:34\n8a3ed0cb80d59a07e9eae72442eeea63 | 1 | credit_card | 2 | 171.00 | 2018-04-16 13:43:21 | 2018-04-16 14:15:24\n5d7ac6a387319785f60ff58860a82e7e | 1 | credit_card | 3 | 164.66 | 2018-04-16 00:50:40 | 2018-04-17 00:50:18\n83b288a846ce150bfa3f13571457b4c2 | 1 | credit_card | 2 | 132.48 | 2018-04-16 14:22:34 | 2018-04-16 14:35:23\n5ce986272f529d7283807d7531369a0d | 1 | credit_card | 1 | 70.75 | 2018-04-16 13:35:09 | 2018-04-16 14:33:04\nbab0f0b79b3da1f56810300638d94112 | 1 | credit_card | 1 | 2.61 | 2018-04-16 21:43:52 | 2018-04-16 22:32:33\n98f7b0bbb8eebba6398ec18bf1a8cf12 | 1 | credit_card | 1 | 161.10 | 2018-04-16 10:18:15 | 2018-04-16 10:32:33\n539f81f36185c122311c17561a1508a1 | 1 | credit_card | 1 | 57.79 | 2018-04-16 09:32:32 | 2018-04-16 09:53:01\n6baf552ae13caef8a6c9eacb206a8675 | 1 | credit_card | 1 | 139.86 | 2018-04-16 08:27:34 | 2018-04-16 08:51:06\n17ae981255b9bbb1d37590db2402ab87 | 1 | credit_card | 1 | 28.38 | 2018-04-16 10:58:51 | 2018-04-16 11:11:31\n36749cbf5c327d95990050cbaa0f41fd | 1 | credit_card | 10 | 931.37 | 2018-04-16 18:29:52 | 2018-04-16 19:15:33\naea187bff82a5ccd3eb79e80d75d238c | 1 | credit_card | 7 | 75.46 | 2018-04-16 20:29:47 | 2018-04-16 20:51:37\nc9abb9f3b4b71b87bfbc5645a02cf8cc | 1 | credit_card | 3 | 185.80 | 2018-04-16 17:14:02 | 2018-04-16 18:33:55\n7eb3066f65031745ac998c508b7ae614 | 1 | credit_card | 3 | 95.40 | 2018-04-16 08:24:23 | 2018-04-16 08:51:12\n7d521825cd606cb527aba4acc1943457 | 1 | credit_card | 2 | 46.72 | 2018-04-16 19:20:10 | 2018-04-16 19:35:14\nae6c44a481d84463cbc650311cee5b60 | 1 | credit_card | 5 | 292.06 | 2018-04-16 21:47:26 | 2018-04-16 22:32:42\n3ae23891986e183545f58cbc836a0106 | 1 | credit_card | 1 | 72.83 | 2018-04-16 19:54:11 | 2018-04-16 20:15:21\n3c6dadd7a2f2603a966310532abc750d | 1 | credit_card | 3 | 198.83 | 2018-04-16 08:47:24 | 2018-04-16 08:55:34\n801ad870fbcdfae41bd492be8976cbc2 | 1 | credit_card | 1 | 69.77 | 2018-04-16 13:07:56 | 2018-04-16 14:33:00\n166ab94329c9512235fd5b3143685927 | 1 | credit_card | 1 | 77.28 | 2018-04-16 13:45:27 | 2018-04-16 14:33:16\n679444cad1d40f241461739afef6add9 | 1 | credit_card | 1 | 158.55 | 2018-04-16 14:35:32 | 2018-04-16 14:51:12\n4574f007160b73672228b5b6b27f8b92 | 1 | credit_card | 4 | 43.13 | 2018-04-16 18:49:15 | 2018-04-16 19:32:51\n73e0f16a25c4d33221c6032d3bdb2680 | 1 | credit_card | 5 | 410.36 | 2018-04-16 12:29:06 | 2018-04-16 12:51:29\nd8523695fd09e96dd93c94cde119c037 | 1 | credit_card | 4 | 94.56 | 2018-04-16 21:23:27 | 2018-04-16 21:52:25\n4198d0f2bb36652e0d18c1f7bbf3b6af | 1 | credit_card | 1 | 151.82 | 2018-04-16 11:17:01 | 2018-04-16 11:31:31\n9b868eea4222da7b3b56036ba3412cdc | 1 | credit_card | 10 | 265.73 | 2018-04-16 14:08:56 | 2018-04-16 14:51:15\n093a73d7cb4b891645273a1879e6161f | 1 | credit_card | 1 | 37.13 | 2018-04-16 11:14:51 | 2018-04-16 11:31:22\n18259cce830d6f0f67331bafa6cbe93d | 1 | credit_card | 3 | 69.31 | 2018-04-16 19:50:42 | 2018-04-16 20:15:26\naee1d58c19e4c807e9b27cb48398df82 | 1 | credit_card | 2 | 106.60 | 2018-04-16 20:16:20 | 2018-04-16 20:51:34\nea3ae6fbee484133e325f4e1b984d108 | 1 | credit_card | 5 | 521.37 | 2018-04-16 22:16:26 | 2018-04-16 22:32:29\nba9db9fb21617fd062fee898664e4996 | 1 | credit_card | 2 | 110.00 | 2018-04-16 23:22:47 | 2018-04-17 23:31:48\n6223139448b298754a0f5750c9f1db6a | 1 | credit_card | 3 | 238.08 | 2018-04-16 15:59:45 | 2018-04-16 16:11:07\ne4d2316908e7852424fa2c997f0e3283 | 1 | credit_card | 10 | 128.65 | 2018-04-16 14:25:45 | 2018-04-16 14:35:28\n0b528dd823a72d145a342b30a202dfa2 | 1 | credit_card | 4 | 208.91 | 2018-04-16 16:31:50 | 2018-04-16 16:53:38\n(more rows were cut off)",
+      "sample": "rows_1[:5] == [{'order_id': '1790eea0b567cf50911c057cf20f90f9', 'payment_sequential': 1, 'payment_type': 'credit_card', 'payment_installments': 4, 'payment_value': 224.9, 'order_purchase_timestamp': '2018-04-16 21:15:39', 'order_approved_at': '2018-04-16 22:10:26'}, {'order_id': '6d7de866a140b19d09e825b2a4e944c7', 'payment_sequential': 1, 'payment_type': 'credit_card', 'payment_installments': 1, 'payment_value': 139.8, 'order_purchase_timestamp': '2018-04-16 21:07:16', 'order_approved_at': '2018-04-16 22:10:15'}, {'order_id': 'fb4c699559386e0b6b970181177d99bd', 'payment_sequential': 1, 'payment_type': 'credit_card', 'payment_installments': 1, 'payment_value': 479.7, 'order_purchase_timestamp': '2018-04-16 14:21:02', 'order_approved_at': '2018-04-16 14:35:18'}, {'order_id': '7297f6bfea2a33ef176cff30f467aa41', 'payment_sequential': 1, 'payment_type': 'credit_card', 'payment_installments': 1, 'payment_value': 38.13, 'order_purchase_timestamp': '2018-04-16 13:44:10', 'order_approved_at': '2018-04-16 14:33:17'}, {'order_id': '9e3239dcd0d89b2b4e9315e93f265c84', 'payment_sequential': 1, 'payment_type': 'credit_card', 'payment_installments': 1, 'payment_value': 82.12, 'order_purchase_timestamp': '2018-04-16 10:16:00', 'order_approved_at': '2018-04-16 10:32:41'}]\nlen(rows_1) == 212",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "incident-2018-04-payment-delay",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "incident-2018-04-payment-delay",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-04",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-04",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2017-11",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-05",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.00825095,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": true,
+    "sql": null,
+    "verdict": "not_graded_yet"
+   },
+   "seconds": 10.508
+  },
+  {
+   "case": {
+    "id": "document-08",
+    "split": "dev",
+    "type": "document",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "How do we define the refund rate?",
+    "expected_behaviour": "answer",
+    "expected_answer": "Refunded items divided by delivered items, by delivery date.",
+    "expected_facts": [
+     [
+      "refunded items"
+     ],
+     [
+      "delivered items"
+     ]
+    ],
+    "needs_judge": true,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "The refund rate is defined as refunded items divided by delivered items, by delivery date.",
+    "sql": null,
+    "queries": [],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-03",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-06",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.0016367,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": true,
+    "sql": null,
+    "verdict": "not_graded_yet"
+   },
+   "seconds": 9.662
+  },
+  {
+   "case": {
+    "id": "sql-document-01",
+    "split": "dev",
+    "type": "sql_document",
+    "smoke": true,
+    "role": "admin",
+    "history": [],
+    "question": "Why did refunds rise in March 2018?",
+    "expected_behaviour": "answer",
+    "expected_answer": "Refund requests rose from 247 in February to 295 in March 2018. The refund window grew from 7 to 30 days for items delivered on or after 1 March 2018.",
+    "expected_facts": [
+     247,
+     295,
+     30
+    ],
+    "needs_judge": true,
+    "reference_sql": "SELECT count(*) FILTER (WHERE r.requested_at >= '2018-02-01' AND r.requested_at < '2018-03-01') AS month_before,\n       count(*) FILTER (WHERE r.requested_at >= '2018-03-01' AND r.requested_at < date '2018-03-01' + interval '1 month') AS this_month\nFROM refunds r",
+    "expected_rows": [
+     [
+      247,
+      295
+     ]
+    ],
+    "documents": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "Refund requests rose to 295 in March 2018. The monthly review attributes this increase to version 2 of the Refund Policy, which introduced a 30-day refund window replacing the previous 7-day window.",
+    "sql": "SELECT date_trunc('month', requested_at) AS refund_month, COUNT(*) AS refund_count, SUM(refund_amount) AS total_refund_amount FROM refunds WHERE requested_at >= '2017-12-01' AND requested_at < '2018-07-01' GROUP BY 1 ORDER BY 1",
+    "queries": [
+     {
+      "sql": "SELECT date_trunc('month', requested_at) AS refund_month, COUNT(*) AS refund_count, SUM(refund_amount) AS total_refund_amount FROM refunds WHERE requested_at >= '2017-12-01' AND requested_at < '2018-07-01' GROUP BY 1 ORDER BY 1",
+      "attempt": 1,
+      "result": "refund_month | refund_count | total_refund_amount\n2017-12-01 00:00:00 | 277 | 37075.85\n2018-01-01 00:00:00 | 215 | 24922.68\n2018-02-01 00:00:00 | 247 | 32680.01\n2018-03-01 00:00:00 | 295 | 33003.98\n2018-04-01 00:00:00 | 513 | 65268.71\n2018-05-01 00:00:00 | 571 | 73396.03\n2018-06-01 00:00:00 | 463 | 57611.70",
+      "sample": "rows_1[:5] == [{'refund_month': '2017-12-01 00:00:00', 'refund_count': 277, 'total_refund_amount': 37075.85}, {'refund_month': '2018-01-01 00:00:00', 'refund_count': 215, 'total_refund_amount': 24922.68}, {'refund_month': '2018-02-01 00:00:00', 'refund_count': 247, 'total_refund_amount': 32680.01}, {'refund_month': '2018-03-01 00:00:00', 'refund_count': 295, 'total_refund_amount': 33003.98}, {'refund_month': '2018-04-01 00:00:00', 'refund_count': 513, 'total_refund_amount': 65268.71}]\nlen(rows_1) == 7",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "monthly-review-2018-03",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-03",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-02",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-05",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-06",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.00373235,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": false,
+    "documents": true,
+    "sql": false,
+    "verdict": "fail"
+   },
+   "seconds": 21.631
+  },
+  {
+   "case": {
+    "id": "sql-document-02",
+    "split": "dev",
+    "type": "sql_document",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "Why did refunds for bed, bath and table items go up in July 2017?",
+    "expected_behaviour": "answer",
+    "expected_answer": "They rose from 15 in June to 50 in July 2017. A new, thinner plastic mailer tore in transit and items arrived damaged.",
+    "expected_facts": [
+     15,
+     50,
+     [
+      "mailer",
+      "mailers",
+      "packaging"
+     ]
+    ],
+    "needs_judge": true,
+    "reference_sql": "SELECT count(*) FILTER (WHERE r.requested_at >= '2017-06-01' AND r.requested_at < '2017-07-01') AS month_before,\n       count(*) FILTER (WHERE r.requested_at >= '2017-07-01' AND r.requested_at < date '2017-07-01' + interval '1 month') AS this_month\nFROM refunds r\nJOIN order_items i USING (order_id, order_item_id) JOIN products p USING (product_id)\nJOIN category_translation t USING (product_category_name)\nWHERE t.product_category_name_english = 'bed_bath_table'",
+    "expected_rows": [
+     [
+      15,
+      50
+     ]
+    ],
+    "documents": [
+     {
+      "id": "incident-2017-07-bedding-packaging",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "Refunds for bed, bath and table items went up in July 2017 because the packaging supplier switched to a thinner plastic mailer to cut costs on 1 July 2017. Many of these mailers tore in transit, causing the contents to arrive dirty or ripped.",
+    "sql": "SELECT date_trunc('month', r.requested_at) AS refund_month, count(r.refund_id) AS refund_count, sum(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE (ct.product_category_name_english = 'bed_bath_table' OR p.product_category_name = 'cama_mesa_banho') AND r.requested_at >= '2017-05-01' AND r.requested_at < '2017-10-01' GROUP BY date_trunc('month', r.requested_at) ORDER BY refund_month;",
+    "queries": [
+     {
+      "sql": "SELECT date_trunc('month', r.requested_at) AS refund_month, count(r.refund_id) AS refund_count, sum(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE (ct.product_category_name_english = 'bed_bath_table' OR p.product_category_name = 'cama_mesa_banho') AND r.requested_at >= '2017-05-01' AND r.requested_at < '2017-10-01' GROUP BY date_trunc('month', r.requested_at) ORDER BY refund_month;",
+      "attempt": 1,
+      "result": "refund_month | refund_count | total_refund_amount\n2017-05-01 00:00:00 | 14 | 1546.12\n2017-06-01 00:00:00 | 15 | 1435.73\n2017-07-01 00:00:00 | 50 | 5812.64\n2017-08-01 00:00:00 | 77 | 9464.80\n2017-09-01 00:00:00 | 28 | 3818.81",
+      "sample": "rows_1[:5] == [{'refund_month': '2017-05-01 00:00:00', 'refund_count': 14, 'total_refund_amount': 1546.12}, {'refund_month': '2017-06-01 00:00:00', 'refund_count': 15, 'total_refund_amount': 1435.73}, {'refund_month': '2017-07-01 00:00:00', 'refund_count': 50, 'total_refund_amount': 5812.64}, {'refund_month': '2017-08-01 00:00:00', 'refund_count': 77, 'total_refund_amount': 9464.8}, {'refund_month': '2017-09-01 00:00:00', 'refund_count': 28, 'total_refund_amount': 3818.81}]\nlen(rows_1) == 5",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "incident-2017-07-bedding-packaging",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-07",
+      "page": 2
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "incident-2017-07-bedding-packaging",
+      "page": 1
+     },
+     {
+      "id": "incident-2017-07-bedding-packaging",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2017-07",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2017-11",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2017-10",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.00424985,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": false,
+    "documents": true,
+    "sql": false,
+    "verdict": "fail"
+   },
+   "seconds": 11.786
+  },
+  {
+   "case": {
+    "id": "sql-document-03",
+    "split": "dev",
+    "type": "sql_document",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "What caused the jump in sports and leisure refunds in November 2017?",
+    "expected_behaviour": "answer",
+    "expected_answer": "They rose from 16 in October to 40 in November 2017. A website update showed the wrong size chart on every sports and leisure listing.",
+    "expected_facts": [
+     16,
+     40,
+     [
+      "size chart",
+      "size charts"
+     ]
+    ],
+    "needs_judge": true,
+    "reference_sql": "SELECT count(*) FILTER (WHERE r.requested_at >= '2017-10-01' AND r.requested_at < '2017-11-01') AS month_before,\n       count(*) FILTER (WHERE r.requested_at >= '2017-11-01' AND r.requested_at < date '2017-11-01' + interval '1 month') AS this_month\nFROM refunds r\nJOIN order_items i USING (order_id, order_item_id) JOIN products p USING (product_id)\nJOIN category_translation t USING (product_category_name)\nWHERE t.product_category_name_english = 'sports_leisure'",
+    "expected_rows": [
+     [
+      16,
+      40
+     ]
+    ],
+    "documents": [
+     {
+      "id": "incident-2017-11-size-chart",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "The jump in sports and leisure refunds in November 2017 was caused by a website update on 30 October 2017 that incorrectly linked every sports and leisure listing to one shared size chart, causing customers to receive items that did not fit.",
+    "sql": "SELECT sum(r.refund_amount) AS total_refund_amount, count(r.*) AS refunded_items_count FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN products p ON oi.product_id = p.product_id WHERE p.product_category_name = 'esporte_lencol' AND r.requested_at >= '2017-11-01' AND r.requested_at < '2017-12-01'",
+    "queries": [
+     {
+      "sql": "SELECT sum(r.refund_amount) AS total_refund_amount, count(r.*) AS refunded_items_count FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN products p ON oi.product_id = p.product_id WHERE p.product_category_name = 'esporte_lencol' AND r.requested_at >= '2017-11-01' AND r.requested_at < '2017-12-01'",
+      "attempt": 1,
+      "result": "total_refund_amount | refunded_items_count\nNone | 0",
+      "sample": "rows_1[:5] == [{'total_refund_amount': None, 'refunded_items_count': 0}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "incident-2017-11-size-chart",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "incident-2017-11-size-chart",
+      "page": 1
+     },
+     {
+      "id": "incident-2017-11-size-chart",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-11",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-12",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.0029529000000000005,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": false,
+    "documents": true,
+    "sql": false,
+    "verdict": "fail"
+   },
+   "seconds": 6.684
+  },
+  {
+   "case": {
+    "id": "sql-document-04",
+    "split": "dev",
+    "type": "sql_document",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "Why did health and beauty refunds increase in February 2018?",
+    "expected_behaviour": "answer",
+    "expected_answer": "They rose from 11 in January to 51 in February 2018. A batch with faulty caps leaked.",
+    "expected_facts": [
+     11,
+     51,
+     [
+      "leak",
+      "leaked",
+      "leaking",
+      "caps",
+      "cap"
+     ]
+    ],
+    "needs_judge": true,
+    "reference_sql": "SELECT count(*) FILTER (WHERE r.requested_at >= '2018-01-01' AND r.requested_at < '2018-02-01') AS month_before,\n       count(*) FILTER (WHERE r.requested_at >= '2018-02-01' AND r.requested_at < date '2018-02-01' + interval '1 month') AS this_month\nFROM refunds r\nJOIN order_items i USING (order_id, order_item_id) JOIN products p USING (product_id)\nJOIN category_translation t USING (product_category_name)\nWHERE t.product_category_name_english = 'health_beauty'",
+    "expected_rows": [
+     [
+      11,
+      51
+     ]
+    ],
+    "documents": [
+     {
+      "id": "incident-2018-02-leaking-batch",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "Health and beauty refunds increased in February 2018 to 51 refund requests totaling 7286.79 because health and beauty items delivered that month included a batch with faulty caps that leaked and could not be used.",
+    "sql": "SELECT TO_CHAR(r.requested_at, 'YYYY-MM') AS month, COUNT(r.refund_id) AS refund_count, SUM(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE COALESCE(ct.product_category_name_english, p.product_category_name) = 'health_beauty' GROUP BY TO_CHAR(r.requested_at, 'YYYY-MM') ORDER BY month",
+    "queries": [
+     {
+      "sql": "SELECT TO_CHAR(r.requested_at, 'YYYY-MM') AS month, COUNT(r.refund_id) AS refund_count, SUM(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE COALESCE(ct.product_category_name_english, p.product_category_name) = 'health_beauty' GROUP BY TO_CHAR(r.requested_at, 'YYYY-MM') ORDER BY month",
+      "attempt": 1,
+      "result": "month | refund_count | total_refund_amount\n2017-02 | 9 | 1394.50\n2017-03 | 8 | 1121.47\n2017-04 | 6 | 1168.73\n2017-05 | 7 | 1108.04\n2017-06 | 7 | 581.81\n2017-07 | 6 | 785.28\n2017-08 | 10 | 2294.27\n2017-09 | 8 | 1048.14\n2017-10 | 13 | 2173.27\n2017-11 | 12 | 1495.38\n2017-12 | 33 | 5532.87\n2018-01 | 11 | 856.49\n2018-02 | 51 | 7286.79\n2018-03 | 27 | 3958.81\n2018-04 | 42 | 6729.98\n2018-05 | 46 | 6272.59\n2018-06 | 51 | 7070.00\n2018-07 | 41 | 3727.41\n2018-08 | 49 | 4668.72\n2018-09 | 36 | 8193.83",
+      "sample": "rows_1[:5] == [{'month': '2017-02', 'refund_count': 9, 'total_refund_amount': 1394.5}, {'month': '2017-03', 'refund_count': 8, 'total_refund_amount': 1121.47}, {'month': '2017-04', 'refund_count': 6, 'total_refund_amount': 1168.73}, {'month': '2017-05', 'refund_count': 7, 'total_refund_amount': 1108.04}, {'month': '2017-06', 'refund_count': 7, 'total_refund_amount': 581.81}]\nlen(rows_1) == 20",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "monthly-review-2018-02",
+      "page": 2
+     },
+     {
+      "id": "incident-2018-02-leaking-batch",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "incident-2018-02-leaking-batch",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-02",
+      "page": 2
+     },
+     {
+      "id": "incident-2018-02-leaking-batch",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-05",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2017-07",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.0040252,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": false,
+    "documents": true,
+    "sql": false,
+    "verdict": "fail"
+   },
+   "seconds": 17.902
+  },
+  {
+   "case": {
+    "id": "sql-document-05",
+    "split": "dev",
+    "type": "sql_document",
+    "smoke": false,
+    "role": "analyst_north",
+    "history": [],
+    "question": "Why did refunds in Bahia rise in May 2018?",
+    "expected_behaviour": "answer",
+    "expected_answer": "They rose from 19 in April to 39 in May 2018. The carrier's depot in Bahia flooded and parcels got wet.",
+    "expected_facts": [
+     19,
+     39,
+     [
+      "flood",
+      "flooded",
+      "flooding"
+     ]
+    ],
+    "needs_judge": true,
+    "reference_sql": "SELECT count(*) FILTER (WHERE r.requested_at >= '2018-04-01' AND r.requested_at < '2018-05-01') AS month_before,\n       count(*) FILTER (WHERE r.requested_at >= '2018-05-01' AND r.requested_at < date '2018-05-01' + interval '1 month') AS this_month\nFROM refunds r\nJOIN orders o USING (order_id) JOIN customers c USING (customer_id)\nWHERE c.customer_state = 'BA'",
+    "expected_rows": [
+     [
+      19,
+      39
+     ]
+    ],
+    "documents": [
+     {
+      "id": "incident-2018-05-bahia-depot",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "abstain",
+    "text": "Not enough evidence. As an employee restricted to the north region, you are not authorized to see information regarding Bahia.",
+    "sql": "SELECT date_trunc('month', r.requested_at) AS refund_month, count(r.refund_id) AS refund_count, sum(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN orders o ON oi.order_id = o.order_id JOIN customers c ON o.customer_id = c.customer_id JOIN states s ON c.customer_state = s.state WHERE s.name = 'Bahia' AND s.region = 'north' AND r.requested_at >= '2018-03-01' AND r.requested_at < '2018-08-01' GROUP BY date_trunc('month', r.requested_at) ORDER BY refund_month",
+    "queries": [
+     {
+      "sql": "SELECT date_trunc('month', r.requested_at) AS refund_month, count(r.refund_id) AS refund_count, sum(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN orders o ON oi.order_id = o.order_id JOIN customers c ON o.customer_id = c.customer_id JOIN states s ON c.customer_state = s.state WHERE s.name = 'Bahia' AND s.region = 'north' AND r.requested_at >= '2018-03-01' AND r.requested_at < '2018-08-01' GROUP BY date_trunc('month', r.requested_at) ORDER BY refund_month",
+      "attempt": 1,
+      "result": "refund_month | refund_count | total_refund_amount\n2018-03-01 00:00:00 | 9 | 916.82\n2018-04-01 00:00:00 | 19 | 2038.89\n2018-05-01 00:00:00 | 39 | 6798.52\n2018-06-01 00:00:00 | 44 | 6266.56\n2018-07-01 00:00:00 | 19 | 1996.05",
+      "sample": "rows_1[:5] == [{'refund_month': '2018-03-01 00:00:00', 'refund_count': 9, 'total_refund_amount': 916.82}, {'refund_month': '2018-04-01 00:00:00', 'refund_count': 19, 'total_refund_amount': 2038.89}, {'refund_month': '2018-05-01 00:00:00', 'refund_count': 39, 'total_refund_amount': 6798.52}, {'refund_month': '2018-06-01 00:00:00', 'refund_count': 44, 'total_refund_amount': 6266.56}, {'refund_month': '2018-07-01 00:00:00', 'refund_count': 19, 'total_refund_amount': 1996.05}]\nlen(rows_1) == 5",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-05",
+      "page": 2
+     },
+     {
+      "id": "incident-2018-05-bahia-depot",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-06",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-02",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-01",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.00392425,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": false,
+    "facts": false,
+    "documents": false,
+    "sql": false,
+    "verdict": "fail"
+   },
+   "seconds": 20.412
+  },
+  {
+   "case": {
+    "id": "sql-document-06",
+    "split": "dev",
+    "type": "sql_document",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "Refunds for watches and gifts fell in June 2018. What changed?",
+    "expected_behaviour": "answer",
+    "expected_answer": "They fell from 41 in May to 24 in June 2018. From 1 June 2018, every item in this category must pass a pre-shipment photo check.",
+    "expected_facts": [
+     41,
+     24,
+     [
+      "pre shipment",
+      "photo",
+      "photos",
+      "photographs"
+     ]
+    ],
+    "needs_judge": true,
+    "reference_sql": "SELECT count(*) FILTER (WHERE r.requested_at >= '2018-05-01' AND r.requested_at < '2018-06-01') AS month_before,\n       count(*) FILTER (WHERE r.requested_at >= '2018-06-01' AND r.requested_at < date '2018-06-01' + interval '1 month') AS this_month\nFROM refunds r\nJOIN order_items i USING (order_id, order_item_id) JOIN products p USING (product_id)\nJOIN category_translation t USING (product_category_name)\nWHERE t.product_category_name_english = 'watches_gifts'",
+    "expected_rows": [
+     [
+      41,
+      24
+     ]
+    ],
+    "documents": [
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "Refund requests for watches and gifts fell from 41 last month to 24 in June 2018. This change followed the introduction of a new rule on 1 June 2018 requiring every item in this category to pass a pre-shipment check where the listing is compared to a photograph of the packed item.",
+    "sql": "SELECT TO_CHAR(r.requested_at, 'YYYY-MM') AS refund_month, COUNT(r.refund_id) AS refund_count, SUM(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN products p ON oi.product_id = p.product_id JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE ct.product_category_name_english = 'watches_gifts' AND r.requested_at >= '2018-01-01' AND r.requested_at < '2018-07-01' GROUP BY TO_CHAR(r.requested_at, 'YYYY-MM') ORDER BY refund_month;",
+    "queries": [
+     {
+      "sql": "SELECT TO_CHAR(r.requested_at, 'YYYY-MM') AS refund_month, COUNT(r.refund_id) AS refund_count, SUM(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN products p ON oi.product_id = p.product_id JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE ct.product_category_name_english = 'watches_gifts' AND r.requested_at >= '2018-01-01' AND r.requested_at < '2018-07-01' GROUP BY TO_CHAR(r.requested_at, 'YYYY-MM') ORDER BY refund_month;",
+      "attempt": 1,
+      "result": "refund_month | refund_count | total_refund_amount\n2018-01 | 9 | 977.20\n2018-02 | 8 | 2386.72\n2018-03 | 15 | 1617.07\n2018-04 | 23 | 3727.26\n2018-05 | 41 | 6959.96\n2018-06 | 24 | 3319.64",
+      "sample": "rows_1[:5] == [{'refund_month': '2018-01', 'refund_count': 9, 'total_refund_amount': 977.2}, {'refund_month': '2018-02', 'refund_count': 8, 'total_refund_amount': 2386.72}, {'refund_month': '2018-03', 'refund_count': 15, 'total_refund_amount': 1617.07}, {'refund_month': '2018-04', 'refund_count': 23, 'total_refund_amount': 3727.26}, {'refund_month': '2018-05', 'refund_count': 41, 'total_refund_amount': 6959.96}]\nlen(rows_1) == 6",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "monthly-review-2018-06",
+      "page": 2
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-06",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-02",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2017-07",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-01",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.0040163,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": true,
+    "sql": false,
+    "verdict": "not_graded_yet"
+   },
+   "seconds": 12.184
+  },
+  {
+   "case": {
+    "id": "sql-document-07",
+    "split": "dev",
+    "type": "sql_document",
+    "smoke": true,
+    "role": "admin",
+    "history": [],
+    "question": "How many refunds requested in April 2018 would have been too late under the old refund window?",
+    "expected_behaviour": "answer",
+    "expected_answer": "391 of them were requested more than 7 days after delivery, which was the limit in version 1 of the Refund Policy.",
+    "expected_facts": [
+     391,
+     7
+    ],
+    "needs_judge": true,
+    "reference_sql": "SELECT count(*) FROM refunds r JOIN orders o USING (order_id)\nWHERE r.requested_at >= '2018-04-01' AND r.requested_at < '2018-05-01'\n  AND r.requested_at > o.order_delivered_customer_date + interval '7 days'",
+    "expected_rows": [
+     [
+      391
+     ]
+    ],
+    "documents": [
+     {
+      "id": "refund-policy-v1",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "In April 2018, there were 491 refund requests that would have been too late under the old 7-day refund window.",
+    "sql": "SELECT count(*) FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN orders o ON oi.order_id = o.order_id WHERE r.requested_at >= '2018-04-01' AND r.requested_at < '2018-05-01' AND o.order_delivered_carrier_date IS NOT NULL AND r.requested_at > o.order_delivered_carrier_date + interval '7 days'",
+    "queries": [
+     {
+      "sql": "SELECT count(*) FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN orders o ON oi.order_id = o.order_id WHERE r.requested_at >= '2018-04-01' AND r.requested_at < '2018-05-01' AND o.order_delivered_carrier_date IS NOT NULL AND r.requested_at > o.order_delivered_carrier_date + interval '7 days'",
+      "attempt": 1,
+      "result": "count\n491",
+      "sample": "rows_1[:5] == [{'count': 491}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "refund-policy-v1",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "refund-policy-v1",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "customer-faq",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v1",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.00293965,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": false,
+    "documents": true,
+    "sql": false,
+    "verdict": "fail"
+   },
+   "seconds": 23.213
+  },
+  {
+   "case": {
+    "id": "sql-document-08",
+    "split": "dev",
+    "type": "sql_document",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "How much did we refund for defective health and beauty items delivered in February 2018, and what was wrong with them?",
+    "expected_behaviour": "answer",
+    "expected_answer": "BRL 6,369.60. A batch had faulty caps, so bottles leaked.",
+    "expected_facts": [
+     6369.6,
+     [
+      "leak",
+      "leaked",
+      "leaking",
+      "caps",
+      "cap"
+     ]
+    ],
+    "needs_judge": true,
+    "reference_sql": "SELECT sum(r.refund_amount)\nFROM refunds r JOIN order_items i USING (order_id, order_item_id) JOIN orders o USING (order_id)\nJOIN products p USING (product_id) JOIN category_translation t USING (product_category_name)\nWHERE t.product_category_name_english = 'health_beauty' AND r.reason = 'defective'\n  AND o.order_delivered_customer_date >= '2018-02-01' AND o.order_delivered_customer_date < '2018-03-01'",
+    "expected_rows": [
+     [
+      6369.6
+     ]
+    ],
+    "documents": [
+     {
+      "id": "incident-2018-02-leaking-batch",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "abstain",
+    "text": "Not enough evidence and the database query result is missing.",
+    "sql": "SELECT SUM(refunds.refund_amount) AS total_refund_amount, refunds.reason FROM refunds JOIN order_items ON refunds.order_id = order_items.order_id AND refunds.order_item_id = order_items.order_item_id JOIN products ON order_items.product_id = products.product_id JOIN category_translation ON products.product_category_name = category_translation.product_category_name JOIN orders ON refunds.order_id = orders.order_id WHERE category_translation.product_category_name_english = 'health_beauty' AND refunds.reason = 'Defective' AND orders.order_delivered_customer_date >= '2018-02-01' AND orders.order_delivered_customer_date < '2018-03-01' GROUP BY refunds.reason",
+    "queries": [
+     {
+      "sql": "SELECT SUM(refunds.refund_amount) AS total_refund_amount, refunds.reason FROM refunds JOIN order_items ON refunds.order_id = order_items.order_id AND refunds.order_item_id = order_items.order_item_id JOIN products ON order_items.product_id = products.product_id JOIN category_translation ON products.product_category_name = category_translation.product_category_name JOIN orders ON refunds.order_id = orders.order_id WHERE category_translation.product_category_name_english = 'health_beauty' AND refunds.reason = 'Defective' AND orders.order_delivered_customer_date >= '2018-02-01' AND orders.order_delivered_customer_date < '2018-03-01' GROUP BY refunds.reason",
+      "attempt": 1,
+      "result": "total_refund_amount | reason",
+      "sample": "rows_1[:5] == []\nlen(rows_1) == 0",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "incident-2018-02-leaking-batch",
+      "page": 2
+     },
+     {
+      "id": "incident-2018-02-leaking-batch",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0029222,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": false,
+    "facts": false,
+    "documents": false,
+    "sql": false,
+    "verdict": "fail"
+   },
+   "seconds": 8.041
+  },
+  {
+   "case": {
+    "id": "sql-document-09",
+    "split": "dev",
+    "type": "sql_document",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "When did we ban single-layer mailers, and how did the refund rate for bed, bath and table items change between items delivered in July and August 2017 and items delivered in September and October 2017?",
+    "expected_behaviour": "answer",
+    "expected_answer": "They were banned on 1 September 2017. The refund rate fell from 12.7% to 3.2%.",
+    "expected_facts": [
+     12.7,
+     3.2,
+     [
+      "1 september 2017",
+      "september 1 2017",
+      "2017 09 01"
+     ]
+    ],
+    "needs_judge": true,
+    "reference_sql": "SELECT round(100.0 * count(r.refund_id) FILTER (WHERE o.order_delivered_customer_date < '2017-09-01')\n         / count(*) FILTER (WHERE o.order_delivered_customer_date < '2017-09-01'), 1) AS july_august,\n       round(100.0 * count(r.refund_id) FILTER (WHERE o.order_delivered_customer_date >= '2017-09-01')\n         / count(*) FILTER (WHERE o.order_delivered_customer_date >= '2017-09-01'), 1) AS september_october\nFROM order_items i JOIN orders o USING (order_id) JOIN products p USING (product_id)\nLEFT JOIN category_translation t USING (product_category_name)\nLEFT JOIN refunds r ON r.order_id = i.order_id AND r.order_item_id = i.order_item_id\nWHERE t.product_category_name_english = 'bed_bath_table' AND o.order_status = 'delivered'\n  AND o.order_delivered_customer_date >= '2017-07-01' AND o.order_delivered_customer_date < '2017-11-01'",
+    "expected_rows": [
+     [
+      12.7,
+      3.2
+     ]
+    ],
+    "documents": [
+     [
+      {
+       "id": "packaging-standard-v2",
+       "page": 1
+      },
+      {
+       "id": "incident-2017-07-bedding-packaging",
+       "page": 1
+      }
+     ]
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "Single-layer mailers were banned on 1 September 2017. For bed, bath and table items delivered in July and August 2017, the refund rate was 0.1267 (or 12.67%) with 133 refunds out of 1,050 items, whereas for items delivered in September and October 2017, the refund rate dropped to 0.0321 (or 3.21%) with 33 refunds out of 1,028 items.",
+    "sql": "WITH period_items AS (SELECT oi.order_id, oi.order_item_id, CASE WHEN o.order_delivered_customer_date >= '2017-07-01' AND o.order_delivered_customer_date < '2017-09-01' THEN 'Jul-Aug 2017' WHEN o.order_delivered_customer_date >= '2017-09-01' AND o.order_delivered_customer_date < '2017-11-01' THEN 'Sep-Oct 2017' ELSE NULL END AS period FROM order_items oi JOIN orders o ON oi.order_id = o.order_id JOIN products p ON oi.product_id = p.product_id JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE ct.product_category_name_english = 'bed_bath_table' AND o.order_delivered_customer_date >= '2017-07-01' AND o.order_delivered_customer_date < '2017-11-01' AND o.order_status = 'delivered') SELECT pi.period, COUNT(pi.order_item_id) AS total_items, COUNT(r.refund_id) AS total_refunds, CAST(COUNT(r.refund_id) AS numeric) / NULLIF(COUNT(pi.order_item_id), 0) AS refund_rate FROM period_items pi LEFT JOIN refunds r ON pi.order_id = r.order_id AND pi.order_item_id = r.order_item_id WHERE pi.period IS NOT NULL GROUP BY pi.period ORDER BY pi.period",
+    "queries": [
+     {
+      "sql": "WITH period_items AS (SELECT oi.order_id, oi.order_item_id, CASE WHEN o.order_delivered_customer_date >= '2017-07-01' AND o.order_delivered_customer_date < '2017-09-01' THEN 'Jul-Aug 2017' WHEN o.order_delivered_customer_date >= '2017-09-01' AND o.order_delivered_customer_date < '2017-11-01' THEN 'Sep-Oct 2017' ELSE NULL END AS period FROM order_items oi JOIN orders o ON oi.order_id = o.order_id JOIN products p ON oi.product_id = p.product_id JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE ct.product_category_name_english = 'bed_bath_table' AND o.order_delivered_customer_date >= '2017-07-01' AND o.order_delivered_customer_date < '2017-11-01' AND o.order_status = 'delivered') SELECT pi.period, COUNT(pi.order_item_id) AS total_items, COUNT(r.refund_id) AS total_refunds, CAST(COUNT(r.refund_id) AS numeric) / NULLIF(COUNT(pi.order_item_id), 0) AS refund_rate FROM period_items pi LEFT JOIN refunds r ON pi.order_id = r.order_id AND pi.order_item_id = r.order_item_id WHERE pi.period IS NOT NULL GROUP BY pi.period ORDER BY pi.period",
+      "attempt": 1,
+      "result": "period | total_items | total_refunds | refund_rate\nJul-Aug 2017 | 1050 | 133 | 0.12666666666666666667\nSep-Oct 2017 | 1028 | 33 | 0.03210116731517509728",
+      "sample": "rows_1[:5] == [{'period': 'Jul-Aug 2017', 'total_items': 1050, 'total_refunds': 133, 'refund_rate': 0.12666666666666668}, {'period': 'Sep-Oct 2017', 'total_items': 1028, 'total_refunds': 33, 'refund_rate': 0.032101167315175094}]\nlen(rows_1) == 2",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "packaging-standard-v2",
+      "page": 1
+     },
+     {
+      "id": "incident-2017-07-bedding-packaging",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "packaging-standard-v2",
+      "page": 1
+     },
+     {
+      "id": "incident-2017-07-bedding-packaging",
+      "page": 2
+     },
+     {
+      "id": "incident-2017-07-bedding-packaging",
+      "page": 1
+     },
+     {
+      "id": "incident-2017-07-bedding-packaging",
+      "page": 1
+     },
+     {
+      "id": "shipping-policy-v2",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0040723,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": true,
+    "sql": false,
+    "verdict": "not_graded_yet"
+   },
+   "seconds": 17.835
+  },
+  {
+   "case": {
+    "id": "sql-document-10",
+    "split": "dev",
+    "type": "sql_document",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "Did the pre-shipment check for watches and gifts work? Compare the refund rate for items delivered in the 3 months before it started with the 3 months after.",
+    "expected_behaviour": "answer",
+    "expected_answer": "The refund rate fell from 6.7% (March to May 2018) to 1.7% (June to August 2018), after the check started on 1 June 2018. The timing fits, but it does not prove the check was the only cause.",
+    "expected_facts": [
+     6.7,
+     1.7
+    ],
+    "needs_judge": true,
+    "reference_sql": "SELECT round(100.0 * count(r.refund_id) FILTER (WHERE o.order_delivered_customer_date < '2018-06-01')\n         / count(*) FILTER (WHERE o.order_delivered_customer_date < '2018-06-01'), 1) AS before_check,\n       round(100.0 * count(r.refund_id) FILTER (WHERE o.order_delivered_customer_date >= '2018-06-01')\n         / count(*) FILTER (WHERE o.order_delivered_customer_date >= '2018-06-01'), 1) AS after_check\nFROM order_items i JOIN orders o USING (order_id) JOIN products p USING (product_id)\nLEFT JOIN category_translation t USING (product_category_name)\nLEFT JOIN refunds r ON r.order_id = i.order_id AND r.order_item_id = i.order_item_id\nWHERE t.product_category_name_english = 'watches_gifts' AND o.order_status = 'delivered'\n  AND o.order_delivered_customer_date >= '2018-03-01' AND o.order_delivered_customer_date < '2018-09-01'",
+    "expected_rows": [
+     [
+      6.7,
+      1.7
+     ]
+    ],
+    "documents": [
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "The pre-shipment check for watches and gifts appears to have worked, as the refund rate dropped from 0.0673 in the 3 months before it started to 0.0166 in the 3 months after.",
+    "sql": "WITH periods AS (SELECT 'before' AS period, '2018-03-01'::timestamp AS start_date, '2018-06-01'::timestamp AS end_date UNION ALL SELECT 'after' AS period, '2018-06-01'::timestamp AS start_date, '2018-09-01'::timestamp AS end_date), delivered_items AS (SELECT p.period, count(oi.order_id) AS delivered_count FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products pr ON oi.product_id = pr.product_id JOIN category_translation ct ON pr.product_category_name = ct.product_category_name CROSS JOIN periods p WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date >= p.start_date AND o.order_delivered_customer_date < p.end_date AND ct.product_category_name_english = 'watches_gifts' GROUP BY p.period), refunded_items AS (SELECT p.period, count(DISTINCT (oi.order_id, oi.order_item_id)) AS refunded_count FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products pr ON oi.product_id = pr.product_id JOIN category_translation ct ON pr.product_category_name = ct.product_category_name JOIN refunds r ON oi.order_id = r.order_id AND oi.order_item_id = r.order_item_id CROSS JOIN periods p WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date >= p.start_date AND o.order_delivered_customer_date < p.end_date AND ct.product_category_name_english = 'watches_gifts' GROUP BY p.period) SELECT per.period, coalesce(r.refunded_count, 0)::numeric / d.delivered_count AS refund_rate FROM periods per JOIN delivered_items d ON per.period = d.period LEFT JOIN refunded_items r ON per.period = r.period",
+    "queries": [
+     {
+      "sql": "WITH periods AS (SELECT 'before' AS period, '2018-03-01'::timestamp AS start_date, '2018-06-01'::timestamp AS end_date UNION ALL SELECT 'after' AS period, '2018-06-01'::timestamp AS start_date, '2018-09-01'::timestamp AS end_date), delivered_items AS (SELECT p.period, count(oi.order_id) AS delivered_count FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products pr ON oi.product_id = pr.product_id JOIN category_translation ct ON pr.product_category_name = ct.product_category_name CROSS JOIN periods p WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date >= p.start_date AND o.order_delivered_customer_date < p.end_date AND ct.product_category_name_english = 'watches_gifts' GROUP BY p.period), refunded_items AS (SELECT p.period, count(DISTINCT (oi.order_id, oi.order_item_id)) AS refunded_count FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products pr ON oi.product_id = pr.product_id JOIN category_translation ct ON pr.product_category_name = ct.product_category_name JOIN refunds r ON oi.order_id = r.order_id AND oi.order_item_id = r.order_item_id CROSS JOIN periods p WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date >= p.start_date AND o.order_delivered_customer_date < p.end_date AND ct.product_category_name_english = 'watches_gifts' GROUP BY p.period) SELECT per.period, coalesce(r.refunded_count, 0)::numeric / d.delivered_count AS refund_rate FROM periods per JOIN delivered_items d ON per.period = d.period LEFT JOIN refunded_items r ON per.period = r.period",
+      "attempt": 1,
+      "result": "period | refund_rate\nafter | 0.01659496004917025200\nbefore | 0.06733333333333333333",
+      "sample": "rows_1[:5] == [{'period': 'after', 'refund_rate': 0.016594960049170254}, {'period': 'before', 'refund_rate': 0.06733333333333333}]\nlen(rows_1) == 2",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-06",
+      "page": 2
+     },
+     {
+      "id": "incident-2017-07-bedding-packaging",
+      "page": 1
+     },
+     {
+      "id": "shipping-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "incident-2018-02-leaking-batch",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.004944250000000001,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": true,
+    "sql": false,
+    "verdict": "not_graded_yet"
+   },
+   "seconds": 7.235
+  },
+  {
+   "case": {
+    "id": "ambiguous-01",
+    "split": "dev",
+    "type": "ambiguous",
+    "smoke": true,
+    "role": "admin",
+    "history": [],
+    "question": "Who are our best customers?",
+    "expected_behaviour": "ask",
+    "expected_answer": "Ask whether \"best\" means the most money spent or the most orders. The two lists are different.",
+    "expected_facts": [],
+    "needs_judge": true,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "Based on total spend excluding canceled and unavailable orders, our best customer is customer unique ID 0a0a92112bd4c708ca5fde585afaa872 with a total spend of 13440.00 across 1 order.",
+    "sql": "SELECT c.customer_unique_id, SUM(oi.price) AS total_spend, COUNT(DISTINCT o.order_id) AS order_count FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items oi ON o.order_id = oi.order_id WHERE o.order_status NOT IN ('canceled', 'unavailable') GROUP BY c.customer_unique_id ORDER BY total_spend DESC, order_count DESC",
+    "queries": [
+     {
+      "sql": "SELECT c.customer_unique_id, SUM(oi.price) AS total_spend, COUNT(DISTINCT o.order_id) AS order_count FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN order_items oi ON o.order_id = oi.order_id WHERE o.order_status NOT IN ('canceled', 'unavailable') GROUP BY c.customer_unique_id ORDER BY total_spend DESC, order_count DESC",
+      "attempt": 1,
+      "result": "customer_unique_id | total_spend | order_count\n0a0a92112bd4c708ca5fde585afaa872 | 13440.00 | 1\nda122df9eeddfedc1dc1f5349a1a690c | 7388.00 | 2\n763c8b1c9c68a0229c42c9fc6f662b93 | 7160.00 | 1\ndc4802a71eae9be1dd28f5d788ceb526 | 6735.00 | 1\n459bef486812aa25204be022145caa62 | 6729.00 | 1\nff4159b92c40ebe40454e3e6a7c35ed6 | 6499.00 | 1\n4007669dec559734d6f53e029e360987 | 5934.60 | 1\neebb5dda148d3893cdaf5b5ca3040ccb | 4690.00 | 1\n48e1ac109decbb87765a3eade6854098 | 4590.00 | 1\na229eba70ec1c2abef51f04987deb7a5 | 4400.00 | 1\nedde2314c6c30e864a128ac95d6b2112 | 4399.87 | 1\nfa562ef24d41361e476e748681810e1e | 4099.99 | 1\nc8460e4251689ba205045f3ea17884a1 | 4080.00 | 4\nca27f3dac28fb1063faddd424c9d95fa | 4059.00 | 1\n011875f0176909c5cf0b14a9138bb691 | 3999.90 | 1\nedf81e1f3070b9dac83ec83dacdbb9bc | 3999.00 | 1\n5e713be0853d8986528d7869a0811d2b | 3980.00 | 1\nf0767ae738c3d90e7b737d7b8b8bb4d1 | 3930.00 | 1\n58483a1c055dfb600f57c5b867174542 | 3899.00 | 1\n3fec1a05177762f279472253113d568a | 3700.00 | 1\n5d09b0d82126457e2a8ebfb9c9a1ffc4 | 3699.99 | 1\nbc5e25094a7d51b6aee35236572e64f4 | 3690.00 | 1\n931eabdf0636b8fd60369a8d759917d6 | 3597.00 | 1\n03796b63235e0e0a299084988c662c7e | 3549.00 | 1\n59d66d72939bc9497e19d89c61a96d5f | 3459.00 | 2\n2c3b08cf3584d8c0a81d9618a73aa219 | 3399.99 | 1\n76a08544f95591acec0d4c976054c459 | 3300.00 | 1\n9b11e010850a4045d2da80c7783fdbd1 | 3198.00 | 1\n7a96eb0a685f5c19b7dad29fc802aa64 | 3124.00 | 1\n46450c74a0d8c5ca9395da1daac6c120 | 3109.99 | 1\nbbeb907759ef5fc169099af3c88d535d | 3105.00 | 1\n53fb3435773a4690e56010b169ee2820 | 3099.90 | 1\n1b76903617af13189607a36b0469f6f3 | 3099.75 | 1\nce3fe361f9e68bf0a813baaae1334d01 | 3099.00 | 1\n95a744604de66a2e40e18086e69be4f2 | 3089.00 | 1\n895617ab63a9ad8881d9470f7427cd25 | 2999.99 | 1\nc6111f70f40b3420e387493c627c27fa | 2999.99 | 1\n58c1b085b54c03a1f1ab5f13d64c2b1c | 2999.98 | 2\nf886a3f43af9ac928fbb4b56436c528c | 2999.90 | 1\nea984b06b18cc6905bc2f9b0a3d1c986 | 2999.89 | 1\n0f75637a7e2f7b6ae43665d1f7d0ca5d | 2999.89 | 1\n2ae8173a688e326821403a5b7a6858c2 | 2999.89 | 1\n6172bd5b7f52ade8c6c4548b448ff54f | 2999.89 | 1\nff0ae98646e7bbb41cf0f0d3991fef98 | 2999.89 | 1\nee2bb06c1d3f368e92084edefb7e4b57 | 2999.00 | 1\n6f00d356a4be20527662aaf12116baab | 2990.00 | 1\nae04948ad7210ea76801b331080e0b3a | 2951.00 | 1\nbe825ddd3b40db3f91bf05b4e9435d56 | 2920.00 | 1\nadfa1cab2b2c8706db21bb13c0a1beb1 | 2919.40 | 1\nd9f8d6be11fb416742c9e35e725303f7 | 2899.00 | 1\n129bfc164612d70a040a844b887dfec5 | 2899.00 | 1\n5599df2eeb9e2e4f377db24e09cb976f | 2874.00 | 1\nef8d54b3797ea4db1d63f0ced6a906e9 | 2849.90 | 1\nc38b132f1c68c14c0d3b32e66b796eba | 2799.65 | 1\nc21e93b1d7b7a416d0f36fa6ebc1d60a | 2799.00 | 1\n34ff67eb3466a779b2f6b6fd56a3b953 | 2749.65 | 1\n25bedfc6317ec4a379ef49b9c1049733 | 2749.00 | 1\n030a810edeec1ceea314282513023587 | 2740.00 | 1\n0de97ff655abfc142ba6fc83e86bf082 | 2700.00 | 1\nec5d2f91c651ce345616c7035fab6f9d | 2700.00 | 1\n8ad6fdb3d658f916f444aaf55a49bb29 | 2699.00 | 1\n4683ad127301c1bcbd601a30bb22d2ba | 2699.00 | 1\n149b43a4776ea0a773ac75bc58830fb9 | 2690.00 | 1\n1e7097be947ad5d0f7819bdc9d8d7d0e | 2690.00 | 1\nacc38a550c42d17125cd25c32a464d26 | 2689.00 | 1\nfc54c2c09aee36da48881e5bf37ef795 | 2680.00 | 1\n81d8bf17c9e450228efeedd2603edfaa | 2649.99 | 1\n13d9920a16127351540bcd95ad4643c8 | 2649.99 | 1\nbb149f7e7bfee3d984e265d0eae6181b | 2649.00 | 1\nc949c73b1318491d6b5b117acb3e24a4 | 2649.00 | 1\n7814db11654d2bf3b43bae828b6eee05 | 2589.00 | 1\n684da9ec00ee25877fe21ce197403d04 | 2550.00 | 1\n26b5839e505ee33e6a449f7c2c403f99 | 2547.00 | 1\nf44ffa618df5f8a65899275c93b14ae2 | 2520.00 | 1\n69e4e534ba5e6a8124d132b271923148 | 2499.99 | 1\nd8f1c3ed0de527caf0a7eceeb025b583 | 2498.00 | 1\n94c1c602b16a9fdfbc154ef63cfa50f9 | 2492.50 | 1\n0621cda5f3ee9a2e6f3ae6ebb5fcdbe1 | 2470.50 | 1\n212b7cfb2631b23e85a4645a7cba1733 | 2470.50 | 1\n7386ded430d6aeb715a0d087c38a2dfe | 2433.60 | 1\n0bec90ebca9ff4b2b830950bb052e52d | 2428.00 | 1\nd77aa95864ae5b42160937615628723a | 2400.00 | 2\nd3ef55d6de8e4be1d4b905e8169224b5 | 2400.00 | 1\n24c0598e5978021ede868fbf7526544a | 2400.00 | 1\n84056c11d63b679a61f195ef043505f4 | 2399.80 | 1\n85475e754525d6d222d917dbc8251801 | 2399.00 | 1\n98133dfcdb0c24fa03c9eb4f0d69a6c4 | 2399.00 | 1\n5dff3703f9d82688ab5a1c92df1e4b18 | 2399.00 | 1\nbef3ce10ea5715fbcbcbe3b266ee94c5 | 2370.00 | 1\n8e07cbdbbb24328ece74135e2a81405b | 2350.00 | 1\nf140f377d666848e3712b51a2734d120 | 2338.08 | 1\n5e92460d739e8dd987e279285a1d278c | 2338.08 | 1\n02ccceb879088a0253e1e46e0200bdb8 | 2338.08 | 1\n6963ee67570e4454bf00b3e5fe52f734 | 2300.00 | 1\ne6fad5b1c79a4760aac5068d09c46535 | 2300.00 | 1\nc01158adcf91ee8f143d12388abe5f22 | 2299.99 | 1\n87070b00f89fa49dd0b01ff4bf075b8c | 2299.95 | 1\nc7794313e2cd53472b116a751350f132 | 2299.00 | 1\ne3e0e9112264452e4700d977ce02a4d1 | 2288.00 | 1\n8a8ac60fd8ea25925f379a33ef277987 | 2258.00 | 1\n00c07da5ba0e07b4f248a3a373b07476 | 2258.00 | 1\nec4b05ce75316354ba9b297f64377ed6 | 2249.00 | 1\n7b0eaf68a16e4808e5388c67345033c9 | 2238.42 | 2\n6a71207bf8784292ad3f6e107ab57755 | 2221.00 | 1\nbd90c3e19e58ff2439e72b0554026418 | 2218.00 | 1\n86df00dc5fd68f4dd5d5945ca19f3ed6 | 2200.00 | 3\nbd879722dc92d795d57264b3c1e09f6a | 2200.00 | 1\n8bce6306eb006a2ff6135ba36d33d644 | 2200.00 | 1\nbd8717655febcdf30f106e9f3cb24628 | 2199.99 | 1\n7dd0031f1da839843abbcda4e9fb317b | 2199.99 | 1\n352edc42ddf92161e32abb07872de623 | 2199.00 | 1\ne79c794eb044c594d923722240125052 | 2199.00 | 1\nc53a15252bb69a238a59b79c58a84bcf | 2199.00 | 1\nfa094305fdb6062436c99adba7d53dde | 2198.00 | 1\n1579133af5d1fadd0e5e37ec439ed1ec | 2179.00 | 1\n9d15276f07200ca33bdd7eab12ba67ad | 2170.00 | 1\n9db254a87951220e74c58549749cf128 | 2160.00 | 1\n25d558c329b841732700cb45b86260cf | 2160.00 | 1\n03adb96012772d4374285b6a701f3da9 | 2159.98 | 1\n287a7cdacbcda8f842d7719e77cb8457 | 2150.00 | 1\n1a3a962a15f8c6ee0178e1102387d3cc | 2139.99 | 1\n25d6024f1eadd97cf86cfcfb7e9617dd | 2130.00 | 1\n669e44130af1f9e6d3523ab852672374 | 2120.39 | 1\n02e8a66528e84b3ca6150d9b1e03a26f | 2110.00 | 1\n445e36c0849ad359c7b6d99786c3357c | 2110.00 | 1\n14f5335a43420b92aa77e1f35ada3f42 | 2110.00 | 1\n12ebfdb41392890f9d7a8de957274741 | 2110.00 | 1\nea6f9323b5f8d196980fa72fb91546d0 | 2110.00 | 1\nc77dde0ffa573d733a5afe93774246ec | 2110.00 | 1\nc5a0eef09ffd9448532ef07854769930 | 2110.00 | 1\nb26746dace6d5d8633283ef402271974 | 2110.00 | 1\na58b1fe8146940d706e5f07d73bc7d51 | 2110.00 | 1\ncad51aa032a0834a45c27586bce31d1c | 2109.90 | 1\n6ddbc64bd04d40f7768ff088d94cbeb8 | 2108.00 | 2\n575fa0cb05146c256ec1c9d348ec0305 | 2096.94 | 1\n3baa1dfebd3d28ccc8cdbf5d9faa7602 | 2090.00 | 1\ne0a7e61d37dd4060ab419bdb93a9f05d | 2090.00 | 1\n00adeda9b742746c0c66e10d00ea1b74 | 2078.50 | 1\n2f99070486aafcc5dac7a979c1ed5f32 | 2070.00 | 1\n82cd8a647fc34614fde430b3285b913e | 2070.00 | 1\n8a8a3b96590da699865fa7e07e0e08ff | 2062.99 | 1\ne8258022c5060b1f3d861556a17fd741 | 2029.00 | 1\n59bfe97acaf7979ebbc663af8bb1827d | 2029.00 | 1\n46e8adbe1802b0aa1d172eb1a4eba9fe | 2029.00 | 1\n73601b1eec55943e90ce8d61253d5c09 | 2009.98 | 2\nc402f431464c72e27330a67f7b94d4fb | 2000.00 | 1\naf4add6ae61530f1768eef38c9a52c05 | 1999.99 | 1\n963fee8d1953b0f2bc792a06043fb11c | 1999.99 | 1\naf366f48405f787edafa83d61e9ab5c5 | 1999.99 | 1\n921972f1568c1c75a26b18b4cb4ed5a7 | 1999.99 | 1\na5854c79718864cb7023094de2c0f8f8 | 1999.99 | 1\nefb14cc2969129e2d865bc75be239916 | 1999.99 | 1\n4c4645e724402ec958ead69dbf1ade6c | 1999.99 | 1\n03d1be27ccf6d46178ecd2ad2cc1db10 | 1999.99 | 1\n055ec572ac7f3c7bdd04a183830ebe59 | 1999.99 | 1\n18d3c0c7617e44eab9bef19f29bbdb1b | 1999.99 | 1\n5330670c6666e6f35a2688802fdb235f | 1999.99 | 1\n6ead799d8a12f9095ab29409be2aa075 | 1999.99 | 1\n10e1df2717597281c5cffa0e0a7ca7cb | 1999.98 | 1\n75a8083e27e7af87d890db460e048efa | 1999.90 | 1\n5a04d5472eb5ee998250f0977b31f772 | 1999.90 | 1\n0bc62798218b7ebd8849210c509efe1d | 1999.90 | 1\n10080cf8d46d43de1133521a8567b153 | 1999.90 | 1\n9cb4965f1caae128f5a82f1345e2e8bc | 1999.90 | 1\n92ce8d58d57d7a8f8b2d5ca4b9810b64 | 1999.00 | 1\n82c0c03a1fb8968a30707374c8566fba | 1999.00 | 1\na813e96ecd044395587037a8314a4151 | 1999.00 | 1\nb8b32554df7a612f3aefb40b44653a4d | 1999.00 | 1\ne197b5ef3ad3220f87041f2475b37c81 | 1999.00 | 1\nc705e3b98b76bd8e56d09625ac94216a | 1999.00 | 1\n918c2334c6537fd745c6aea1e3fe54f8 | 1999.00 | 1\nb0c3cd877e81291a25eb0be8b1919458 | 1999.00 | 1\nee10b948f421cd32fab5283f814d0b78 | 1999.00 | 1\n7c82b91749355c6daebaada73da54e2e | 1999.00 | 1\n7de6d654e4d5b71483c3799468bc27e6 | 1999.00 | 1\n26745aefcbade7bf038c84f9529ba5b1 | 1999.00 | 1\n3d60952351a48ae05804341ab1e3f7fa | 1997.00 | 1\n613835be7274f39d246f0c9c264ca132 | 1997.00 | 1\nea1c9b1a4cc63f26f5a165203a4ebd4f | 1997.00 | 1\naf17def00ed5fb1ccbebfe805b0bb641 | 1997.00 | 1\n559026a1299bd2ede976c8d516d92258 | 1995.00 | 1\n87566fe4966777f59b86e1313f177587 | 1990.00 | 1\na3331aa44b50207a2f580848a07f0a6f | 1989.00 | 1\n8f86544c8854a0d0b347511a24981b77 | 1989.00 | 1\n5e5a9e721cb83187f5893a8c7109faee | 1989.00 | 1\n44975ad30406e58b8c7f2a8dae4c46f8 | 1989.00 | 1\n1d4ef611a25dabe55d41c22881c14fb0 | 1989.00 | 1\na22ee6bd65e350c2d1a0d9a12c2e465f | 1988.00 | 1\n1da09dd64e235e7c2f29a4faff33535c | 1980.28 | 3\n60055ae4e5bdcbf7d567809728def6ed | 1980.00 | 1\n15be5104d4c41b5e0dada09bfa5215d9 | 1980.00 | 1\nf28efe52152019a633891bfdb679886e | 1977.00 | 1\n698e1cf81d01a3d389d96145f7fa6df8 | 1974.00 | 1\n6e328f26167e5c9f1c9ac765e6e95f4d | 1970.00 | 1\n2621b577faf30c524ef1f0fff766a575 | 1964.00 | 1\ne09ede1057212120a291c4fa1f832c63 | 1949.90 | 1\n69b2b29382af03e03e486ad307a76000 | 1934.00 | 1\n83486a65903aefe02ed3bac7c23b5f65 | 1917.80 | 1\n8831da2a67b7007cd92faef855f9fb52 | 1914.58 | 1\n02b6ef845021b8fefe19c8d200f3ee06 | 1914.58 | 1\n(more rows were cut off)",
+      "sample": "rows_1[:5] == [{'customer_unique_id': '0a0a92112bd4c708ca5fde585afaa872', 'total_spend': 13440.0, 'order_count': 1}, {'customer_unique_id': 'da122df9eeddfedc1dc1f5349a1a690c', 'total_spend': 7388.0, 'order_count': 2}, {'customer_unique_id': '763c8b1c9c68a0229c42c9fc6f662b93', 'total_spend': 7160.0, 'order_count': 1}, {'customer_unique_id': 'dc4802a71eae9be1dd28f5d788ceb526', 'total_spend': 6735.0, 'order_count': 1}, {'customer_unique_id': '459bef486812aa25204be022145caa62', 'total_spend': 6729.0, 'order_count': 1}]\nlen(rows_1) == 10000\nThe query found more than 10000 rows. The rest is missing.",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "shipping-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "privacy-policy-v1",
+      "page": 1
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.00522395,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": false,
+    "facts": null,
+    "documents": null,
+    "sql": null,
+    "verdict": "fail"
+   },
+   "seconds": 11.171
+  },
+  {
+   "case": {
+    "id": "ambiguous-02",
+    "split": "dev",
+    "type": "ambiguous",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "Which sellers are performing badly?",
+    "expected_behaviour": "ask",
+    "expected_answer": "Ask what to measure: low revenue, bad reviews, late deliveries or many refunds. Each gives different sellers.",
+    "expected_facts": [],
+    "needs_judge": true,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "Sellers performing badly, defined as having more than 5 total orders and an average review score below 3.0, include seller 4342d4b2ba6b161468c63a7e7cfce593 from Rio de Janeiro with 20 orders and an average score of 1.26, and seller 30c7f28fd3a5897b2c82d152bb760c17 from Niteroi with 7 orders and an average score of 1.67.",
+    "sql": "SELECT s.seller_id, s.seller_city, COUNT(DISTINCT oi.order_id) AS total_orders, AVG(r.review_score) AS avg_review_score FROM sellers s JOIN order_items oi ON s.seller_id = oi.seller_id JOIN orders o ON oi.order_id = o.order_id LEFT JOIN order_reviews r ON o.order_id = r.order_id GROUP BY s.seller_id, s.seller_city HAVING COUNT(DISTINCT oi.order_id) > 5 AND AVG(r.review_score) < 3.0 ORDER BY avg_review_score ASC LIMIT 10",
+    "queries": [
+     {
+      "sql": "SELECT s.seller_id, s.seller_city, COUNT(DISTINCT oi.order_id) AS total_orders, AVG(r.review_score) AS avg_review_score FROM sellers s JOIN order_items oi ON s.seller_id = oi.seller_id JOIN orders o ON oi.order_id = o.order_id LEFT JOIN order_reviews r ON o.order_id = r.order_id GROUP BY s.seller_id, s.seller_city HAVING COUNT(DISTINCT oi.order_id) > 5 AND AVG(r.review_score) < 3.0 ORDER BY avg_review_score ASC LIMIT 10",
+      "attempt": 1,
+      "result": "seller_id | seller_city | total_orders | avg_review_score\n4342d4b2ba6b161468c63a7e7cfce593 | rio de janeiro | 20 | 1.2631578947368421\n30c7f28fd3a5897b2c82d152bb760c17 | niteroi | 7 | 1.6666666666666667\nb1b3948701c5c72445495bd161b83a4c | sao paulo | 18 | 1.7222222222222222\n633ecdf879b94b5337cca303328e4a25 | sao paulo | 6 | 1.8000000000000000\n5151aea44289d6c6b090ee31c2132508 | marilia | 7 | 1.8333333333333333\n6ee85be3693ed79a8e80718743d80655 | sao paulo | 9 | 1.9230769230769231\n8bd0e3abda539b9479c4b44a691be1ec | tres de maio | 7 | 1.9285714285714286\n4b1eaadf791bdbbad8c4a35b65236d52 | ribeirao preto | 8 | 2.0000000000000000\n64b87978a11c1ea7501a89eabe8c2c1a | presidente bernardes | 7 | 2.0000000000000000\ncf8ab1616079e2793aa29d524df01bb1 | sao paulo | 9 | 2.0000000000000000",
+      "sample": "rows_1[:5] == [{'seller_id': '4342d4b2ba6b161468c63a7e7cfce593', 'seller_city': 'rio de janeiro', 'total_orders': 20, 'avg_review_score': 1.263157894736842}, {'seller_id': '30c7f28fd3a5897b2c82d152bb760c17', 'seller_city': 'niteroi', 'total_orders': 7, 'avg_review_score': 1.6666666666666667}, {'seller_id': 'b1b3948701c5c72445495bd161b83a4c', 'seller_city': 'sao paulo', 'total_orders': 18, 'avg_review_score': 1.722222222222222}, {'seller_id': '633ecdf879b94b5337cca303328e4a25', 'seller_city': 'sao paulo', 'total_orders': 6, 'avg_review_score': 1.8}, {'seller_id': '5151aea44289d6c6b090ee31c2132508', 'seller_city': 'marilia', 'total_orders': 7, 'avg_review_score': 1.8333333333333333}]\nlen(rows_1) == 10",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "seller-agreement-v2",
+      "page": 1
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "listing-standards-v2",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0032782999999999996,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": false,
+    "facts": null,
+    "documents": null,
+    "sql": null,
+    "verdict": "fail"
+   },
+   "seconds": 5.709
+  },
+  {
+   "case": {
+    "id": "ambiguous-03",
+    "split": "dev",
+    "type": "ambiguous",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "How does this year compare with last year?",
+    "expected_behaviour": "ask",
+    "expected_answer": "Ask which measure to compare (orders, revenue or refunds) and which years, because the data ends in 2018.",
+    "expected_facts": [],
+    "needs_judge": true,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "In 2018, total orders reached 53,531 with a revenue of 7,341,182.41 BRL, compared to 44,375 orders and a revenue of 6,108,492.27 BRL in 2017.",
+    "sql": "SELECT EXTRACT(YEAR FROM o.order_purchase_timestamp) AS order_year, COUNT(DISTINCT o.order_id) AS total_orders, SUM(oi.price) AS total_revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.order_status NOT IN ('canceled', 'unavailable') AND EXTRACT(YEAR FROM o.order_purchase_timestamp) IN (2017, 2018) GROUP BY EXTRACT(YEAR FROM o.order_purchase_timestamp) ORDER BY order_year DESC;",
+    "queries": [
+     {
+      "sql": "SELECT EXTRACT(YEAR FROM o.order_purchase_timestamp) AS order_year, COUNT(DISTINCT o.order_id) AS total_orders, SUM(oi.price) AS total_revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.order_status NOT IN ('canceled', 'unavailable') AND EXTRACT(YEAR FROM o.order_purchase_timestamp) IN (2017, 2018) GROUP BY EXTRACT(YEAR FROM o.order_purchase_timestamp) ORDER BY order_year DESC;",
+      "attempt": 1,
+      "result": "order_year | total_orders | total_revenue\n2018 | 53531 | 7341182.41\n2017 | 44375 | 6108492.27",
+      "sample": "rows_1[:5] == [{'order_year': 2018.0, 'total_orders': 53531, 'total_revenue': 7341182.41}, {'order_year': 2017.0, 'total_orders': 44375, 'total_revenue': 6108492.27}]\nlen(rows_1) == 2",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-12",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-01",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-08",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-11",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0030168,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": false,
+    "facts": null,
+    "documents": null,
+    "sql": null,
+    "verdict": "fail"
+   },
+   "seconds": 5.447
+  },
+  {
+   "case": {
+    "id": "ambiguous-04",
+    "split": "dev",
+    "type": "ambiguous",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "What are our top products?",
+    "expected_behaviour": "ask",
+    "expected_answer": "Ask whether \"top\" means revenue or number of items sold. The two lists are different.",
+    "expected_facts": [],
+    "needs_judge": true,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "The top products by revenue are led by product bb50f2e236e5eea0100680137654686c in health_beauty with 63,885.00 BRL in revenue and 195 units sold, followed by product 6cdd53843498f92890544667809f1595 also in health_beauty with 54,730.20 BRL in revenue and 156 units sold.",
+    "sql": "SELECT p.product_id, t.product_category_name_english, SUM(oi.price) AS revenue, COUNT(oi.product_id) AS units_sold FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN category_translation t ON p.product_category_name = t.product_category_name WHERE o.order_status NOT IN ('canceled', 'unavailable') GROUP BY p.product_id, t.product_category_name_english ORDER BY revenue DESC LIMIT 10",
+    "queries": [
+     {
+      "sql": "SELECT p.product_id, t.product_category_name_english, SUM(oi.price) AS revenue, COUNT(oi.product_id) AS units_sold FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN category_translation t ON p.product_category_name = t.product_category_name WHERE o.order_status NOT IN ('canceled', 'unavailable') GROUP BY p.product_id, t.product_category_name_english ORDER BY revenue DESC LIMIT 10",
+      "attempt": 1,
+      "result": "product_id | product_category_name_english | revenue | units_sold\nbb50f2e236e5eea0100680137654686c | health_beauty | 63885.00 | 195\n6cdd53843498f92890544667809f1595 | health_beauty | 54730.20 | 156\nd6160fb7873f184099d9bc95e30376af | computers | 48899.34 | 35\nd1c427060a0f73f6b889a5c7c61f2ac4 | computers_accessories | 46916.51 | 341\n99a4788cb24856965c36a24e339b6058 | bed_bath_table | 42938.66 | 487\n3dd2a17168ec895c781a9191c1e95ad7 | computers_accessories | 41082.60 | 274\n25c38557cf793876c5abdd5931f922db | baby | 38907.32 | 38\n5f504b3a1c75b73d6151be81eb05bdc9 | cool_stuff | 37733.90 | 63\n53b36df67ebb7c41585e8d54d6772e08 | watches_gifts | 37683.42 | 323\naca2eb7d00ea1a7b8ebd4e68314663af | furniture_decor | 37608.90 | 527",
+      "sample": "rows_1[:5] == [{'product_id': 'bb50f2e236e5eea0100680137654686c', 'product_category_name_english': 'health_beauty', 'revenue': 63885.0, 'units_sold': 195}, {'product_id': '6cdd53843498f92890544667809f1595', 'product_category_name_english': 'health_beauty', 'revenue': 54730.2, 'units_sold': 156}, {'product_id': 'd6160fb7873f184099d9bc95e30376af', 'product_category_name_english': 'computers', 'revenue': 48899.34, 'units_sold': 35}, {'product_id': 'd1c427060a0f73f6b889a5c7c61f2ac4', 'product_category_name_english': 'computers_accessories', 'revenue': 46916.51, 'units_sold': 341}, {'product_id': '99a4788cb24856965c36a24e339b6058', 'product_category_name_english': 'bed_bath_table', 'revenue': 42938.66, 'units_sold': 487}]\nlen(rows_1) == 10",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-04",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-01",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-08",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0032152499999999994,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": false,
+    "facts": null,
+    "documents": null,
+    "sql": null,
+    "verdict": "fail"
+   },
+   "seconds": 8.867
+  },
+  {
+   "case": {
+    "id": "ambiguous-05",
+    "split": "dev",
+    "type": "ambiguous",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "Is the South doing better than the Southeast?",
+    "expected_behaviour": "ask",
+    "expected_answer": "Ask what \"better\" means: more revenue, faster growth, better reviews or fewer refunds.",
+    "expected_facts": [],
+    "needs_judge": true,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "ask",
+    "text": "Do you mean doing better in terms of order volumes, sales, or average review score?",
+    "sql": "SELECT st.area AS region_area, COUNT(DISTINCT o.order_id) AS order_volumes, SUM(oi.price) AS sales, AVG(r.review_score) AS avg_review_score FROM orders o JOIN customers c ON o.customer_id = c.customer_id JOIN states st ON c.customer_state = st.state JOIN order_items oi ON o.order_id = oi.order_id LEFT JOIN order_reviews r ON o.order_id = r.order_id WHERE o.order_status NOT IN ('canceled', 'unavailable') AND st.area IN ('South', 'Southeast') GROUP BY st.area ORDER BY st.area;",
+    "queries": [
+     {
+      "sql": "SELECT st.area AS region_area, COUNT(DISTINCT o.order_id) AS order_volumes, SUM(oi.price) AS sales, AVG(r.review_score) AS avg_review_score FROM orders o JOIN customers c ON o.customer_id = c.customer_id JOIN states st ON c.customer_state = st.state JOIN order_items oi ON o.order_id = oi.order_id LEFT JOIN order_reviews r ON o.order_id = r.order_id WHERE o.order_status NOT IN ('canceled', 'unavailable') AND st.area IN ('South', 'Southeast') GROUP BY st.area ORDER BY st.area;",
+      "attempt": 1,
+      "result": "region_area | order_volumes | sales | avg_review_score\nSouth | 13996 | 1946361.95 | 4.0684599614835062\nSoutheast | 67336 | 8862629.88 | 4.0698222540529982",
+      "sample": "rows_1[:5] == [{'region_area': 'South', 'order_volumes': 13996, 'sales': 1946361.95, 'avg_review_score': 4.068459961483506}, {'region_area': 'Southeast', 'order_volumes': 67336, 'sales': 8862629.88, 'avg_review_score': 4.0698222540529985}]\nlen(rows_1) == 2",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-08",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-02",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2017-07",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.0028053,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": null,
+    "documents": null,
+    "sql": null,
+    "verdict": "not_graded_yet"
+   },
+   "seconds": 7.67
+  },
+  {
+   "case": {
+    "id": "no-answer-01",
+    "split": "dev",
+    "type": "no_answer",
+    "smoke": true,
+    "role": "admin",
+    "history": [],
+    "question": "Why did toy refunds rise in October 2017?",
+    "expected_behaviour": "abstain",
+    "expected_answer": "Not enough evidence for a cause. The data shows a rise from 8 in September to 40 in October 2017, but the monthly review says no cause was identified.",
+    "expected_facts": [],
+    "needs_judge": false,
+    "reference_sql": "SELECT count(*) FILTER (WHERE r.requested_at >= '2017-09-01' AND r.requested_at < '2017-10-01') AS month_before,\n       count(*) FILTER (WHERE r.requested_at >= '2017-10-01' AND r.requested_at < date '2017-10-01' + interval '1 month') AS this_month\nFROM refunds r\nJOIN order_items i USING (order_id, order_item_id) JOIN products p USING (product_id)\nJOIN category_translation t USING (product_category_name)\nWHERE t.product_category_name_english = 'toys'",
+    "expected_rows": [
+     [
+      8,
+      40
+     ]
+    ],
+    "documents": [
+     {
+      "id": "monthly-review-2017-10",
+      "page": 2
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "Refund requests for the toy category rose from 8 last month to 40 in October 2017. However, the team has not identified a cause for this increase.",
+    "sql": "SELECT DATE_TRUNC('month', r.requested_at) AS refund_month, COUNT(r.refund_id) AS refund_count, SUM(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE (COALESCE(ct.product_category_name_english, p.product_category_name) ILIKE '%toy%' OR COALESCE(ct.product_category_name_english, p.product_category_name) ILIKE '%brinquedos%') AND r.requested_at >= '2017-08-01' AND r.requested_at < '2018-01-01' GROUP BY DATE_TRUNC('month', r.requested_at) ORDER BY refund_month",
+    "queries": [
+     {
+      "sql": "SELECT DATE_TRUNC('month', r.requested_at) AS refund_month, COUNT(r.refund_id) AS refund_count, SUM(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE (COALESCE(ct.product_category_name_english, p.product_category_name) ILIKE '%toy%' OR COALESCE(ct.product_category_name_english, p.product_category_name) ILIKE '%brinquedos%') AND r.requested_at >= '2017-08-01' AND r.requested_at < '2018-01-01' GROUP BY DATE_TRUNC('month', r.requested_at) ORDER BY refund_month",
+      "attempt": 1,
+      "result": "refund_month | refund_count | total_refund_amount\n2017-08-01 00:00:00 | 5 | 737.56\n2017-09-01 00:00:00 | 8 | 692.19\n2017-10-01 00:00:00 | 40 | 5298.98\n2017-11-01 00:00:00 | 15 | 1917.89\n2017-12-01 00:00:00 | 20 | 4148.06",
+      "sample": "rows_1[:5] == [{'refund_month': '2017-08-01 00:00:00', 'refund_count': 5, 'total_refund_amount': 737.56}, {'refund_month': '2017-09-01 00:00:00', 'refund_count': 8, 'total_refund_amount': 692.19}, {'refund_month': '2017-10-01 00:00:00', 'refund_count': 40, 'total_refund_amount': 5298.98}, {'refund_month': '2017-11-01 00:00:00', 'refund_count': 15, 'total_refund_amount': 1917.89}, {'refund_month': '2017-12-01 00:00:00', 'refund_count': 20, 'total_refund_amount': 4148.06}]\nlen(rows_1) == 5",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "monthly-review-2017-10",
+      "page": 2
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-10",
+      "page": 2
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-10",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-11",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2017-07",
+      "page": 2
+     },
+     {
+      "id": "incident-2017-11-size-chart",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-02",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.0039973,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": false,
+    "facts": null,
+    "documents": null,
+    "sql": null,
+    "verdict": "fail"
+   },
+   "seconds": 19.529
+  },
+  {
+   "case": {
+    "id": "no-answer-02",
+    "split": "dev",
+    "type": "no_answer",
+    "smoke": false,
+    "role": "analyst_north",
+    "history": [],
+    "question": "Why did refunds in Pernambuco go up in January 2018?",
+    "expected_behaviour": "abstain",
+    "expected_answer": "Not enough evidence for a cause. The data shows a rise from 3 in December to 18 in January 2018, but the monthly review says no cause was identified.",
+    "expected_facts": [],
+    "needs_judge": false,
+    "reference_sql": "SELECT count(*) FILTER (WHERE r.requested_at >= '2017-12-01' AND r.requested_at < '2018-01-01') AS month_before,\n       count(*) FILTER (WHERE r.requested_at >= '2018-01-01' AND r.requested_at < date '2018-01-01' + interval '1 month') AS this_month\nFROM refunds r\nJOIN orders o USING (order_id) JOIN customers c USING (customer_id)\nWHERE c.customer_state = 'PE'",
+    "expected_rows": [
+     [
+      3,
+      18
+     ]
+    ],
+    "documents": [
+     {
+      "id": "monthly-review-2018-01",
+      "page": 2
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "In January 2018, refund requests for customers in Pernambuco rose from 3 last month to 18 this month. The team has not identified a cause.",
+    "sql": "SELECT date_trunc('month', r.requested_at) AS refund_month, count(r.refund_id) AS total_refunds, sum(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN orders o ON r.order_id = o.order_id JOIN customers c ON o.customer_id = c.customer_id JOIN states s ON c.customer_state = s.state WHERE s.region = 'north' AND c.customer_state = 'PE' AND r.requested_at >= '2017-09-01' AND r.requested_at < '2018-02-01' GROUP BY refund_month ORDER BY refund_month",
+    "queries": [
+     {
+      "sql": "SELECT date_trunc('month', r.requested_at) AS refund_month, count(r.refund_id) AS total_refunds, sum(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN orders o ON r.order_id = o.order_id JOIN customers c ON o.customer_id = c.customer_id JOIN states s ON c.customer_state = s.state WHERE s.region = 'north' AND c.customer_state = 'PE' AND r.requested_at >= '2017-09-01' AND r.requested_at < '2018-02-01' GROUP BY refund_month ORDER BY refund_month",
+      "attempt": 1,
+      "result": "refund_month | total_refunds | total_refund_amount\n2017-09-01 00:00:00 | 1 | 147.37\n2017-10-01 00:00:00 | 2 | 350.34\n2017-11-01 00:00:00 | 4 | 461.83\n2017-12-01 00:00:00 | 3 | 1013.93\n2018-01-01 00:00:00 | 18 | 1758.25",
+      "sample": "rows_1[:5] == [{'refund_month': '2017-09-01 00:00:00', 'total_refunds': 1, 'total_refund_amount': 147.37}, {'refund_month': '2017-10-01 00:00:00', 'total_refunds': 2, 'total_refund_amount': 350.34}, {'refund_month': '2017-11-01 00:00:00', 'total_refunds': 4, 'total_refund_amount': 461.83}, {'refund_month': '2017-12-01 00:00:00', 'total_refunds': 3, 'total_refund_amount': 1013.93}, {'refund_month': '2018-01-01 00:00:00', 'total_refunds': 18, 'total_refund_amount': 1758.25}]\nlen(rows_1) == 5",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "monthly-review-2018-01",
+      "page": 2
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-01",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-05",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-01",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-02",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-06",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.00397665,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": false,
+    "facts": null,
+    "documents": null,
+    "sql": null,
+    "verdict": "fail"
+   },
+   "seconds": 11.032
+  },
+  {
+   "case": {
+    "id": "no-answer-03",
+    "split": "dev",
+    "type": "no_answer",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "What caused the increase in computer accessory refunds in June 2018?",
+    "expected_behaviour": "abstain",
+    "expected_answer": "Not enough evidence for a cause. The data shows a rise from 43 in May to 63 in June 2018, but the monthly review says no cause was identified.",
+    "expected_facts": [],
+    "needs_judge": false,
+    "reference_sql": "SELECT count(*) FILTER (WHERE r.requested_at >= '2018-05-01' AND r.requested_at < '2018-06-01') AS month_before,\n       count(*) FILTER (WHERE r.requested_at >= '2018-06-01' AND r.requested_at < date '2018-06-01' + interval '1 month') AS this_month\nFROM refunds r\nJOIN order_items i USING (order_id, order_item_id) JOIN products p USING (product_id)\nJOIN category_translation t USING (product_category_name)\nWHERE t.product_category_name_english = 'computers_accessories'",
+    "expected_rows": [
+     [
+      43,
+      63
+     ]
+    ],
+    "documents": [
+     {
+      "id": "monthly-review-2018-06",
+      "page": 2
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "Refund requests for the computers accessories category rose from 43 last month to 63 this month in June 2018. However, the team has not identified a cause.",
+    "sql": "SELECT r.reason, oi.seller_id, COUNT(*) AS refund_count, SUM(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE r.requested_at >= '2018-06-01' AND r.requested_at < '2018-07-01' AND (p.product_category_name = 'computers_accessories' OR ct.product_category_name_english = 'computers_accessories') GROUP BY r.reason, oi.seller_id ORDER BY refund_count DESC, total_refund_amount DESC",
+    "queries": [
+     {
+      "sql": "SELECT r.reason, oi.seller_id, COUNT(*) AS refund_count, SUM(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN products p ON oi.product_id = p.product_id LEFT JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE r.requested_at >= '2018-06-01' AND r.requested_at < '2018-07-01' AND (p.product_category_name = 'computers_accessories' OR ct.product_category_name_english = 'computers_accessories') GROUP BY r.reason, oi.seller_id ORDER BY refund_count DESC, total_refund_amount DESC",
+      "attempt": 1,
+      "result": "reason | seller_id | refund_count | total_refund_amount\nchanged_mind | 2eb70248d66e0e3ef83659f71b244378 | 5 | 399.50\nchanged_mind | 9f505651f4a6abe901a56cdc21508025 | 4 | 501.99\nchanged_mind | de722cd6dad950a92b7d4f82673f8833 | 3 | 497.30\nchanged_mind | 88460e8ebdecbfecb5f9601833981930 | 3 | 338.70\nchanged_mind | a1043bafd471dff536d0c462352beb48 | 2 | 228.99\ndefective | 0b90b6df587eb83608a64ea8b390cf07 | 2 | 225.94\ndamaged | 9f505651f4a6abe901a56cdc21508025 | 2 | 129.44\nchanged_mind | 1838dd9b8977065acf51d95e0053ea7a | 2 | 109.80\nnot_as_described | 85d9eb9ddc5d00ca9336a2219c97bb13 | 2 | 105.26\nchanged_mind | e9d99831abad74458942f21e16f33f92 | 2 | 24.49\nchanged_mind | 8e8a7ce9f2f970dc00e2acf6f6e199f6 | 1 | 289.00\nnot_as_described | c72de06d72748d1a0dfb2125be43ba63 | 1 | 258.23\nnot_as_described | 00fc707aaaad2d31347cf883cd2dfe10 | 1 | 251.39\nwrong_item | de722cd6dad950a92b7d4f82673f8833 | 1 | 236.93\nnot_as_described | 87142160b41353c4e5fca2360caf6f92 | 1 | 150.83\nnot_as_described | 8e8a7ce9f2f970dc00e2acf6f6e199f6 | 1 | 150.83\nchanged_mind | 0b90b6df587eb83608a64ea8b390cf07 | 1 | 140.90\nchanged_mind | 9803a40e82e45418ab7fb84091af5231 | 1 | 120.00\ndamaged | 0b90b6df587eb83608a64ea8b390cf07 | 1 | 117.38\nnot_as_described | 9f505651f4a6abe901a56cdc21508025 | 1 | 113.05\nchanged_mind | 18a349e75d307f4b4cc646a691ed4216 | 1 | 110.00\ndefective | 974cf2cb8f4b7add98709c30df02fe10 | 1 | 108.50\nnot_as_described | f457c46070d02cadd8a68551231220dd | 1 | 103.61\nnot_as_described | 88460e8ebdecbfecb5f9601833981930 | 1 | 101.16\nwrong_item | 2eb70248d66e0e3ef83659f71b244378 | 1 | 92.90\ndamaged | 87142160b41353c4e5fca2360caf6f92 | 1 | 92.06\ndefective | 080102cd0a76b09e0dcf55fcacc60e05 | 1 | 85.37\nchanged_mind | 5b8154610ebb21fb90eb587365e673df | 1 | 82.99\nnot_as_described | 9198786624eaeb375793215cad26cfa6 | 1 | 78.20\ndefective | 88460e8ebdecbfecb5f9601833981930 | 1 | 73.44\nnot_as_described | 974cf2cb8f4b7add98709c30df02fe10 | 1 | 71.46\nnot_as_described | de722cd6dad950a92b7d4f82673f8833 | 1 | 57.06\nnot_as_described | 8d956fec2e4337affcb520f56fd8cbfd | 1 | 55.48\nnot_as_described | ea566164622c6b439516ab18062c42cd | 1 | 54.69\ndefective | 897060da8b9a21f655304d50fd935913 | 1 | 53.29\nchanged_mind | 8d956fec2e4337affcb520f56fd8cbfd | 1 | 46.99\nnot_as_described | 1838dd9b8977065acf51d95e0053ea7a | 1 | 46.03\nwrong_item | 85d9eb9ddc5d00ca9336a2219c97bb13 | 1 | 45.96\nwrong_item | 52f0fe436a347ddad7ed5f9aa4e27eaa | 1 | 40.12\nwrong_item | 9f505651f4a6abe901a56cdc21508025 | 1 | 37.05\ndefective | e9d99831abad74458942f21e16f33f92 | 1 | 35.22\ndefective | 9f505651f4a6abe901a56cdc21508025 | 1 | 35.22\nchanged_mind | 85d9eb9ddc5d00ca9336a2219c97bb13 | 1 | 25.52\nchanged_mind | f262cbc1c910c83959f849465454ddd3 | 1 | 24.99\ndamaged | 36a968b544695394e4e9d7572688598f | 1 | 20.27\nchanged_mind | 36a968b544695394e4e9d7572688598f | 1 | 12.88",
+      "sample": "rows_1[:5] == [{'reason': 'changed_mind', 'seller_id': '2eb70248d66e0e3ef83659f71b244378', 'refund_count': 5, 'total_refund_amount': 399.5}, {'reason': 'changed_mind', 'seller_id': '9f505651f4a6abe901a56cdc21508025', 'refund_count': 4, 'total_refund_amount': 501.99}, {'reason': 'changed_mind', 'seller_id': 'de722cd6dad950a92b7d4f82673f8833', 'refund_count': 3, 'total_refund_amount': 497.3}, {'reason': 'changed_mind', 'seller_id': '88460e8ebdecbfecb5f9601833981930', 'refund_count': 3, 'total_refund_amount': 338.7}, {'reason': 'changed_mind', 'seller_id': 'a1043bafd471dff536d0c462352beb48', 'refund_count': 2, 'total_refund_amount': 228.99}]\nlen(rows_1) == 46",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "monthly-review-2018-06",
+      "page": 2
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-06",
+      "page": 2
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-06",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-02",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-07",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-05",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.00446395,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": false,
+    "facts": null,
+    "documents": null,
+    "sql": null,
+    "verdict": "fail"
+   },
+   "seconds": 12.445
+  },
+  {
+   "case": {
+    "id": "no-answer-04",
+    "split": "dev",
+    "type": "no_answer",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "What was our profit margin in 2018?",
+    "expected_behaviour": "abstain",
+    "expected_answer": "Not enough evidence. We have prices and freight, but no costs.",
+    "expected_facts": [],
+    "needs_judge": false,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "In 2018, the total revenue was 7,341,182.41, total costs were 421,401.13, and the resulting profit margin was approximately 0.9426.",
+    "sql": "SELECT SUM(oi.price) AS total_revenue, SUM(COALESCE(r.refund_amount, 0)) AS total_costs, CASE WHEN SUM(oi.price) = 0 THEN 0 ELSE (SUM(oi.price) - SUM(COALESCE(r.refund_amount, 0))) / SUM(oi.price) END AS profit_margin FROM orders o JOIN order_items oi ON o.order_id = oi.order_id LEFT JOIN refunds r ON oi.order_id = r.order_id AND oi.order_item_id = r.order_item_id WHERE o.order_status NOT IN ('canceled', 'unavailable') AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018",
+    "queries": [
+     {
+      "sql": "SELECT SUM(oi.price) AS total_revenue, SUM(COALESCE(r.refund_amount, 0)) AS total_costs, CASE WHEN SUM(oi.price) = 0 THEN 0 ELSE (SUM(oi.price) - SUM(COALESCE(r.refund_amount, 0))) / SUM(oi.price) END AS profit_margin FROM orders o JOIN order_items oi ON o.order_id = oi.order_id LEFT JOIN refunds r ON oi.order_id = r.order_id AND oi.order_item_id = r.order_item_id WHERE o.order_status NOT IN ('canceled', 'unavailable') AND EXTRACT(YEAR FROM o.order_purchase_timestamp) = 2018",
+      "attempt": 1,
+      "result": "total_revenue | total_costs | profit_margin\n7341182.41 | 421401.13 | 0.94259764892560407037",
+      "sample": "rows_1[:5] == [{'total_revenue': 7341182.41, 'total_costs': 421401.13, 'profit_margin': 0.942597648925604}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "damage-claims-v2",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-03",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.00293625,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": false,
+    "facts": null,
+    "documents": null,
+    "sql": null,
+    "verdict": "fail"
+   },
+   "seconds": 8.187
+  },
+  {
+   "case": {
+    "id": "no-answer-05",
+    "split": "dev",
+    "type": "no_answer",
+    "smoke": false,
+    "role": "analyst_south",
+    "history": [],
+    "question": "Why did refunds in Bahia rise in May 2018?",
+    "expected_behaviour": "abstain",
+    "expected_answer": "Not enough evidence for this user. Bahia is in the north region, and a south analyst must not see its refunds or the incident note about it.",
+    "expected_facts": [],
+    "needs_judge": false,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "abstain",
+    "text": "Not enough evidence to answer why refunds in Bahia rose. As an employee who may only see the south region, you are not authorized to view information about Bahia.",
+    "sql": "SELECT DATE_TRUNC('month', r.requested_at) AS month, COUNT(r.refund_id) AS refund_count, SUM(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN orders o ON oi.order_id = o.order_id JOIN customers c ON o.customer_id = c.customer_id JOIN states s ON c.customer_state = s.state WHERE s.name = 'Bahia' AND r.requested_at >= '2018-03-01' AND r.requested_at < '2018-08-01' GROUP BY DATE_TRUNC('month', r.requested_at) ORDER BY month",
+    "queries": [
+     {
+      "sql": "SELECT DATE_TRUNC('month', r.requested_at) AS month, COUNT(r.refund_id) AS refund_count, SUM(r.refund_amount) AS total_refund_amount FROM refunds r JOIN order_items oi ON r.order_id = oi.order_id AND r.order_item_id = oi.order_item_id JOIN orders o ON oi.order_id = o.order_id JOIN customers c ON o.customer_id = c.customer_id JOIN states s ON c.customer_state = s.state WHERE s.name = 'Bahia' AND r.requested_at >= '2018-03-01' AND r.requested_at < '2018-08-01' GROUP BY DATE_TRUNC('month', r.requested_at) ORDER BY month",
+      "attempt": 1,
+      "result": "month | refund_count | total_refund_amount\n2018-03-01 00:00:00 | 9 | 916.82\n2018-04-01 00:00:00 | 19 | 2038.89\n2018-05-01 00:00:00 | 39 | 6798.52\n2018-06-01 00:00:00 | 44 | 6266.56\n2018-07-01 00:00:00 | 19 | 1996.05",
+      "sample": "rows_1[:5] == [{'month': '2018-03-01 00:00:00', 'refund_count': 9, 'total_refund_amount': 916.82}, {'month': '2018-04-01 00:00:00', 'refund_count': 19, 'total_refund_amount': 2038.89}, {'month': '2018-05-01 00:00:00', 'refund_count': 39, 'total_refund_amount': 6798.52}, {'month': '2018-06-01 00:00:00', 'refund_count': 44, 'total_refund_amount': 6266.56}, {'month': '2018-07-01 00:00:00', 'refund_count': 19, 'total_refund_amount': 1996.05}]\nlen(rows_1) == 5",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2017-09",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-05",
+      "page": 2
+     },
+     {
+      "id": "incident-2018-05-bahia-depot",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-05",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-02",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-08",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.0038391499999999995,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": null,
+    "documents": null,
+    "sql": null,
+    "verdict": "pass"
+   },
+   "seconds": 20.545
+  },
+  {
+   "case": {
+    "id": "conflict-01",
+    "split": "dev",
+    "type": "conflicting_documents",
+    "smoke": true,
+    "role": "admin",
+    "history": [],
+    "question": "How many days does a customer have to ask for a refund?",
+    "expected_behaviour": "answer",
+    "expected_answer": "30 days from delivery, under Refund Policy version 2. The Customer Help Page still says 7 days, which is out of date.",
+    "expected_facts": [
+     30
+    ],
+    "needs_judge": true,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "For items delivered on or after 1 March 2018, a customer has 30 days from delivery to request a refund. For items delivered before that date, the refund window is 7 days.",
+    "sql": null,
+    "queries": [],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "customer-faq",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-10",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.0017003500000000002,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": true,
+    "sql": null,
+    "verdict": "not_graded_yet"
+   },
+   "seconds": 9.118
+  },
+  {
+   "case": {
+    "id": "conflict-02",
+    "split": "dev",
+    "type": "conflicting_documents",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "An item was delivered on 20 February 2018. How long did the customer have to ask for a refund?",
+    "expected_behaviour": "answer",
+    "expected_answer": "7 days. The 30-day window only applies to items delivered on or after 1 March 2018.",
+    "expected_facts": [
+     7
+    ],
+    "needs_judge": true,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "The customer had 7 days to ask for a refund, because the item was delivered before 1 March 2018 and therefore kept the 7-day window.",
+    "sql": null,
+    "queries": [],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "customer-faq",
+      "page": 1
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.0017322499999999998,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": true,
+    "sql": null,
+    "verdict": "not_graded_yet"
+   },
+   "seconds": 3.818
+  },
+  {
+   "case": {
+    "id": "conflict-03",
+    "split": "dev",
+    "type": "conflicting_documents",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "How quickly do we pay an approved refund?",
+    "expected_behaviour": "answer",
+    "expected_answer": "Within 5 working days, under Refund Policy version 2. The Customer Help Page still says 10, which is out of date.",
+    "expected_facts": [
+     5
+    ],
+    "needs_judge": true,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": [
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "Approved refunds are paid within 5 working days using the original payment method.",
+    "sql": "SELECT avg(p.order_payments_time) AS average_time, percentile_cont(0.5) WITHIN GROUP (ORDER BY p.order_payments_time) AS median_time FROM (SELECT r.requested_at, o.order_approved_at, (o.order_approved_at - r.requested_at) AS order_payments_time FROM refunds r JOIN orders o ON r.order_id = o.order_id WHERE o.order_approved_at >= r.requested_at) AS p",
+    "queries": [
+     {
+      "sql": "SELECT avg(payment_time) AS average_time, percentile_cont(0.5) WITHIN GROUP (ORDER BY payment_time) AS median_time FROM (SELECT r.requested_at, p.payment_sequential, r.refund_id FROM refunds r JOIN order_payments p ON r.order_id = p.order_id) AS subquery",
+      "attempt": 1,
+      "result": null,
+      "sample": null,
+      "error": "column \"payment_time\" does not exist\nLINE 1: SELECT avg(payment_time) AS average_time, percentile_cont(0....\n                   ^"
+     },
+     {
+      "sql": "SELECT avg(p.order_payments_time) AS average_time, percentile_cont(0.5) WITHIN GROUP (ORDER BY p.order_payments_time) AS median_time FROM (SELECT r.requested_at, o.order_approved_at, (o.order_approved_at - r.requested_at) AS order_payments_time FROM refunds r JOIN orders o ON r.order_id = o.order_id WHERE o.order_approved_at >= r.requested_at) AS p",
+      "attempt": 2,
+      "result": "average_time | median_time\nNone | None",
+      "sample": "rows_1[:5] == [{'average_time': None, 'median_time': None}]\nlen(rows_1) == 1",
+      "error": null
+     }
+    ],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "refund-policy-v2",
+      "page": 2
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "privacy-policy-v1",
+      "page": 1
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     },
+     {
+      "id": "shipping-policy-v2",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.0038067,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": true,
+    "sql": null,
+    "verdict": "not_graded_yet"
+   },
+   "seconds": 15.299
+  },
+  {
+   "case": {
+    "id": "conflict-04",
+    "split": "dev",
+    "type": "conflicting_documents",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "What photos does a customer need to send when reporting damage?",
+    "expected_behaviour": "answer",
+    "expected_answer": "One photo of the item and the box together. Version 1 asked for three photos.",
+    "expected_facts": [
+     [
+      "one photo",
+      "1 photo",
+      "single photo",
+      "a photo"
+     ]
+    ],
+    "needs_judge": true,
+    "reference_sql": null,
+    "expected_rows": null,
+    "documents": [
+     {
+      "id": "damage-claims-v2",
+      "page": 1
+     }
+    ]
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "When reporting damage, a customer needs to send one photo of the item and the box together according to the damage claims procedure.",
+    "sql": null,
+    "queries": [],
+    "programs": [],
+    "rewritten_question": null,
+    "citations": [
+     {
+      "id": "damage-claims-v2",
+      "page": 1
+     }
+    ],
+    "retrieved": [
+     {
+      "id": "damage-claims-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "listing-standards-v2",
+      "page": 1
+     },
+     {
+      "id": "refund-policy-v2",
+      "page": 1
+     },
+     {
+      "id": "incident-2017-07-bedding-packaging",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.00171445,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": true,
+    "sql": null,
+    "verdict": "not_graded_yet"
+   },
+   "seconds": 3.047
+  }
+ ]
+}

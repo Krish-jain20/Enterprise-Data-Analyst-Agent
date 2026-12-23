@@ -36,10 +36,12 @@ seed: .env ## Load the Olist data and create the synthetic refunds and documents
 # The results file records the exact code version. "-dirty" means uncommitted changes.
 EVAL = GIT_SHA=$$(git describe --always --dirty --exclude '*') $(RUN_TOOL) --user "$$(id -u):$$(id -g)" eval
 # Or baseline, better-search, better-search-rerank: make eval SYSTEM=baseline
-SYSTEM = planner
+SYSTEM = agent
+# Or conversation_v1 (follow-ups and multi-part questions), or calculation_v1
+DATASET = golden_v1
 
-eval: .env ## Run every dev question and save the scores (about 11 minutes, uses your AI key)
-	$(EVAL) run --system $(SYSTEM)
+eval: .env ## Run every dev question and save the scores (about 20 minutes, uses your AI key)
+	$(EVAL) run --system $(SYSTEM) --dataset $(DATASET)
 
 eval-smoke: .env ## Run a small, fast subset of the questions
 	$(EVAL) run --system $(SYSTEM) --smoke
