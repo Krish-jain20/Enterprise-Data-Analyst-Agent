@@ -16,6 +16,8 @@ class Settings(BaseModel):
     postgres_db: str
     qdrant_url: str
     redis_url: str
+    # The file that connects us to the sandbox container.
+    sandbox_socket: str
 
     @classmethod
     def from_env(cls) -> Self:
