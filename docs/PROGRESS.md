@@ -1,19 +1,36 @@
 # Progress
 
-**Current milestone:** 3
+**Current milestone:** 4
 **Status:** built, waiting for the owner's review
 
 ## Latest measured results
-**Baseline**, 50 dev questions, `evals/results/2026-12-22T233314Z-011863c-baseline-rescored.json`. These are the answers of the first run (`2026-12-22T231937Z-05ab408-baseline.json`), graded again after two checks were corrected:
-- Correct: 20/42 (47.6%, 95% interval 33.4% to 62.3%). 8 more passed the code checks but need the judge
-- Right choice between answering, asking and abstaining: 35/50. It never asked back on the 5 ambiguous questions
-- Expected documents cited: 15/22
-- SQL results matching the reference: 13/28
-- Time per question: 5.7 s median, 12.9 s p95. Cost at list price: $0.07 for the run. The free tier charged nothing
+**Search alone**, 25 expected pages, `evals/results/2026-12-22T235901Z-8dd232b-retrieval.json`:
 
-One run only. We do not know the run-to-run variation yet (milestone 11).
+| Step | Recall@5 | Precision@5 | MRR | Expected page first | Median seconds |
+|---|---|---|---|---|---|
+| Baseline | 23/25 | 23/125 | 0.63 | 12/25 | 0.25 |
+| + titles | 21/25 | 21/125 | 0.71 | 15/25 | 0.25 |
+| + hybrid | 24/25 | 24/125 | 0.69 | 12/25 | 0.24 |
+| + current versions only | 25/25 | 25/125 | 0.81 | 17/25 | 0.25 |
+| + rerank | 25/25 | 25/125 | 0.97 | 24/25 | 1.10 |
+
+Precision cannot go above 25/125 here, because each question has one expected page and search returns five results.
+
+**Full system**, 50 dev questions, one run each:
+
+| Version | Pass | Fail | Not graded yet | Right behaviour | Expected documents cited | Median / p95 seconds | Cost at list price |
+|---|---|---|---|---|---|---|---|
+| Baseline (`2026-12-22T233314Z-011863c-baseline-rescored.json`) | 20 | 22 | 8 | 35/50 | 15/22 | 5.7 / 12.9 | $0.069 |
+| Better search, no rerank (`2026-12-23T000241Z-8dd232b-better-search.json`) | 20 | 19 | 11 | 37/50 | 20/22 | 6.6 / 9.2 | $0.069 |
+| Better search with rerank (`2026-12-23T001108Z-8dd232b-better-search-rerank.json`) | 21 | 18 | 11 | 40/50 | 20/22 | 6.7 / 13.5 | $0.097 |
+
+The expected documents were cited more often (15 to 20 of 22). The change in passes is within what chance could explain. Run-to-run variation is not measured yet (milestone 11).
 
 ## Known problems
+- `no-answer-01` and `no-answer-03` fail although the answer says "the team has not identified a cause". The system labels this "answer" and not "abstain". Clearer rules for abstaining come in milestone 7.
+- `no-answer-02` passes for a wrong reason: the system thinks Pernambuco is outside the north region. Code only checks the behaviour, so the judge should check the reason too.
+- The version filter and the rerank prompt were made while looking at dev questions. Only the held-out set can show whether they work on new questions.
+
 SQL result matching marks a correct query as wrong when it returns a fraction instead of a percentage, or a different table shape (`sql-document-09`, `sql-document-10`).
 
 ## Good to know
@@ -55,3 +72,10 @@ Checked on a fresh `git clone` in a Linux cloud container (not yet on Windows or
 - `make eval`: all 50 questions answered with no errors. Result: `evals/results/2026-12-22T231937Z-05ab408-baseline.json`
 - `make test`: 73 passed, with a fake model and no API key
 - `make lint`: passed
+
+### 2026-12-23, milestone 4
+Improved document search with titles, hybrid search, a version filter and reranking, and measured each step. Returning whole pages did not help and was removed.
+
+- `make eval-retrieval` and `make eval`: results files above. Run on the host of a Linux cloud container, with the databases in Docker, because the key there only works outside the containers
+- `make test`: 80 passed on a fresh `git clone`
+- `make lint`: passed on a fresh `git clone`

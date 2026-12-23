@@ -98,10 +98,12 @@ class Gateway:
     ) -> tuple[list[list[float]], float]:
         """Return one vector per text, and the cost of the vectors that were not cached.
 
-        Embeddings always use the cache, because the same text gives the same vector.
+        Document vectors always use the cache, because the same text gives the same vector.
+        Question vectors follow use_cache, so that a run without cache measures real search time.
         """
         keys = [_cache_key(EMBEDDING_MODEL, EMBEDDING_SIZE, task, text) for text in texts]
-        vectors = [await self._read_cache(key, always=True) for key in keys]
+        always = task == "RETRIEVAL_DOCUMENT"
+        vectors = [await self._read_cache(key, always) for key in keys]
         new = [index for index, vector in enumerate(vectors) if vector is None]
         if not new:
             _log("embed", EMBEDDING_MODEL, cached=True)

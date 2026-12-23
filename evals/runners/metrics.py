@@ -2,6 +2,7 @@
 
 import math
 from collections.abc import Iterable
+from typing import Self
 
 from pydantic import BaseModel
 
@@ -25,6 +26,10 @@ class Score(BaseModel):
     count: int
     total: int
     rate: float | None
+
+    @classmethod
+    def of(cls, count: int, total: int) -> Self:
+        return cls(count=count, total=total, rate=round(count / total, 4) if total else None)
 
 
 class Verdicts(BaseModel):
@@ -64,7 +69,7 @@ def compute_metrics(results: list[CaseResult]) -> Metrics:
     types = dict.fromkeys(result.case.type for result in results)
     return Metrics(
         verdicts=verdicts,
-        correct=_score(verdicts.passed, graded),
+        correct=Score.of(verdicts.passed, graded),
         correct_95_interval=wilson_interval(verdicts.passed, graded),
         verdicts_by_type={t: _verdicts([r for r in results if r.case.type == t]) for t in types},
         behaviour=_share(r.grade.behaviour for r in results),
@@ -104,14 +109,10 @@ def _verdicts(results: list[CaseResult]) -> Verdicts:
     )
 
 
-def _score(count: int, total: int) -> Score:
-    return Score(count=count, total=total, rate=round(count / total, 4) if total else None)
-
-
 def _share(checks: Iterable[bool | None]) -> Score:
     """How many checks passed, leaving out the ones that do not apply."""
     applicable = [check for check in checks if check is not None]
-    return _score(sum(applicable), len(applicable))
+    return Score.of(sum(applicable), len(applicable))
 
 
 def _precision(results: list[CaseResult], behaviour: Behaviour) -> Score:

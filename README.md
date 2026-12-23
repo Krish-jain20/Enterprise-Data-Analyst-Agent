@@ -2,9 +2,16 @@
 
 An employee asks a business question in plain English. The system answers from the company's SQL database and documents, and shows proof for every claim. If the evidence is weak, it asks a clarifying question or says "not enough evidence".
 
-**Status: in development.** The simple baseline works and has been scored (milestone 3). The full agent system comes next. Progress is in [docs/PROGRESS.md](docs/PROGRESS.md).
+**Status: in development.** It answers questions with a simple pipeline and improved document search (milestone 4). The full agent system comes next. Progress is in [docs/PROGRESS.md](docs/PROGRESS.md).
 
-**Results:** the baseline got 20 of 42 graded answers right on the 50 dev questions. The other 8 need a judge and are not graded yet. Source: [results file](evals/results/2026-12-22T233314Z-011863c-baseline-rescored.json). Later versions are compared with this one.
+**Results** on the 50 dev questions, one run each:
+
+| Version | Pass | Fail | Not graded yet | Expected documents cited |
+|---|---|---|---|---|
+| [Baseline](evals/results/2026-12-22T233314Z-011863c-baseline-rescored.json) | 20 | 22 | 8 | 15/22 |
+| [Better search](evals/results/2026-12-23T001108Z-8dd232b-better-search-rerank.json) | 21 | 18 | 11 | 20/22 |
+
+"Not graded yet" means the code checks passed but the wording still needs a judge. The difference in passes is too small to call an improvement from one run.
 
 ## Run it
 
@@ -26,8 +33,9 @@ The first run takes a few minutes because it downloads the images. Then open htt
 |---|---|
 | `make up` | Start everything and wait until it is healthy |
 | `make seed` | Load the Olist data and create the synthetic refunds and documents |
-| `make eval` | Run every dev question and save the scores in `evals/results/`. Takes about 9 minutes, because the free tier limits calls per minute |
+| `make eval` | Run every dev question and save the scores in `evals/results/`. Takes about 11 minutes, because the free tier limits calls per minute |
 | `make eval-smoke` | Run a small, fast subset of the questions |
+| `make eval-retrieval` | Measure document search alone, one improvement at a time |
 | `make rescore FILE=...` | Grade the answers in a results file again, with no AI calls |
 | `make down` | Stop everything and keep the data |
 | `make logs` | Follow the logs |
@@ -59,7 +67,7 @@ The first run takes a few minutes because it downloads the images. Then open htt
 | Frontend (Next.js) | The web page |
 | Backend (FastAPI) | The API. `GET /health` reports whether each database is reachable |
 | PostgreSQL | Orders and refunds |
-| Qdrant | Document search |
+| Qdrant | Document search, by meaning and by exact words |
 | Redis | Saves model replies so repeated calls are free |
 
 The project brief is in [docs/SPEC.md](docs/SPEC.md) and [docs/ROADMAP.md](docs/ROADMAP.md).

@@ -1,6 +1,7 @@
 """Cuts PDFs into pieces that are small enough to search."""
 
 import json
+from datetime import date
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -14,6 +15,8 @@ class Chunk(BaseModel):
     document_id: str
     title: str
     version: int
+    # The day a newer version replaced it, or None if it is still in force.
+    superseded_on: date | None
     # Which analysts may read it. Search does not use this until milestone 14.
     region: str
     page: int
@@ -31,6 +34,7 @@ def read_chunks(folder: Path) -> list[Chunk]:
                     document_id=document["id"],
                     title=document["title"],
                     version=document["version"],
+                    superseded_on=document["superseded_on"],
                     region=document["region"],
                     page=page_number,
                     text=text,
