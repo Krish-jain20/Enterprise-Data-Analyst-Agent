@@ -36,7 +36,8 @@ def grade(case: Case, answer: Answer, connection: psycopg.Connection) -> Grade:
             facts = all(has_fact(answer.text, fact) for fact in case.expected_facts)
         if case.documents:
             documents = all(is_cited(answer, document) for document in case.documents)
-        if case.expected_rows is not None:
+        # Several questions need several queries, so comparing one of them says nothing.
+        if case.expected_rows is not None and case.type != "multi_part":
             sql = answer.sql is not None and _gives_rows(connection, answer.sql, case.expected_rows)
 
     verdict: Verdict

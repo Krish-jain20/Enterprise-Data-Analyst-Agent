@@ -15,6 +15,13 @@ class DocumentPage(BaseModel):
     page: int
 
 
+class Turn(BaseModel):
+    """An earlier question in the same chat, and our answer to it."""
+
+    question: str
+    answer: str
+
+
 class QueryRun(BaseModel):
     """One query that a model wrote. It has either a result or an error."""
 

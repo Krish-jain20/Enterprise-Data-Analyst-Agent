@@ -16,3 +16,7 @@ The owner approved both. The baseline's saved answers were graded again, and the
 The owner approved both. The saved answers of the baseline and of every later version were graded again, and the old results files are kept.
 - `conflict-04`: also accepts "a photo", because "send a photo of the item and the box together" is correct.
 - All questions about rates: 0.0673 is accepted as 6.7%. This is a change in `grade.py`, not in the questions.
+
+## conversation_v1, 2026-12-23
+- 10 new dev questions in a file of their own: 5 multi-part and 5 follow-ups. Waiting for the owner's review.
+- They were written before any system answered them. Expected numbers come from running each `reference_sql`.

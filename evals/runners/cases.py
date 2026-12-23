@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from app.agents.models import Answer, Behaviour, DocumentPage, Role
+from app.agents.models import Answer, Behaviour, DocumentPage, Role, Turn
 
 Value = int | float | str | None
 
@@ -24,10 +24,14 @@ class Case(BaseModel):
         "ambiguous",
         "no_answer",
         "conflicting_documents",
+        "multi_part",
+        "follow_up",
     ]
     # Part of the small fast subset that `make eval-smoke` runs.
     smoke: bool
     role: Role
+    # The chat so far, oldest first.
+    history: list[Turn] = []
     question: str
     expected_behaviour: Behaviour
     expected_answer: str
@@ -41,8 +45,8 @@ class Case(BaseModel):
     documents: list[DocumentPage | list[DocumentPage]]
 
 
-# A system under test takes the question and the user's role.
-System = Callable[[str, Role], Awaitable[Answer]]
+# A system under test takes the question, the user's role and the chat so far.
+System = Callable[[str, Role, list[Turn]], Awaitable[Answer]]
 
 
 def read_cases(path: Path) -> list[Case]:

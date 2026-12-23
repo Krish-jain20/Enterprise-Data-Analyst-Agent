@@ -7,7 +7,7 @@ import psycopg
 from pydantic import BaseModel
 
 from app.agents.context import PROMPTS, USERS, format_passages, format_result, read_schema
-from app.agents.models import Answer, Behaviour, DocumentPage, Role
+from app.agents.models import Answer, Behaviour, DocumentPage, Role, Turn
 from app.gateway.gateway import Gateway
 from app.retrieval.search import DocumentSearch, SearchOptions
 from app.settings import Settings
@@ -46,7 +46,8 @@ class Baseline:
         self._sql_prompt = SQL_PROMPT.read_text()
         self._answer_prompt = ANSWER_PROMPT.read_text()
 
-    async def answer(self, question: str, role: Role) -> Answer:
+    async def answer(self, question: str, role: Role, history: list[Turn] | None = None) -> Answer:
+        """Answers each question on its own. It does not use the history."""
         chunks, search_cost = await self._search.search(question, PASSAGES, self._options)
         context = f"User: {USERS[role]}\nQuestion: {question}\n\n{format_passages(chunks)}"
 

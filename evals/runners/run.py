@@ -31,7 +31,8 @@ from evals.runners.grade import Grade, grade, rows_match, run_query
 from evals.runners.metrics import CaseResult, Metrics, Score, compute_metrics
 
 EVALS = Path(__file__).parents[1]
-DATASET = EVALS / "datasets" / "golden_v1.jsonl"
+DATASETS = EVALS / "datasets"
+DATASET = DATASETS / "golden_v1.jsonl"
 CASE_TIMEOUT_SECONDS = 180
 
 BEST_SEARCH = SearchOptions(titles=True, hybrid=True, current_only=True, rerank=True)
@@ -91,7 +92,7 @@ async def _run_case(case: Case, system: System, connection: psycopg.Connection) 
     started = time.monotonic()
     try:
         async with asyncio.timeout(CASE_TIMEOUT_SECONDS):
-            answer = await system(case.question, case.role)
+            answer = await system(case.question, case.role, case.history)
     except DailyLimitError:  # Not the system's fault, so do not score it. Stop the run.
         raise
     except Exception as exception:  # One crash must not stop the run. It counts as a failure.
@@ -128,8 +129,8 @@ class SavedResult(Protocol):
     def model_dump_json(self, *, indent: int) -> str: ...
 
 
-def dataset_hash() -> str:
-    return hashlib.sha256(DATASET.read_bytes()).hexdigest()
+def dataset_hash(dataset: Path = DATASET) -> str:
+    return hashlib.sha256(dataset.read_bytes()).hexdigest()
 
 
 def save_result(result: SavedResult, folder: Path) -> Path:
@@ -183,6 +184,7 @@ async def run_system(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true", help="run only the small subset")
+    parser.add_argument("--dataset", choices=["golden_v1", "conversation_v1"], default="golden_v1")
     parser.add_argument("--system", choices=SYSTEMS, default="planner")
     parser.add_argument("--use-cache", action="store_true", help="reuse saved model replies")
     # Most cases need four or five chat calls. The free tier allows about 15 a minute.
@@ -191,12 +193,15 @@ def main() -> None:
         "--rescore", metavar="FILE", help="grade the answers in a results file again"
     )
     options = parser.parse_args()
+    dataset = DATASETS / f"{options.dataset}.jsonl"
 
     if not options.rescore and not has_api_key():
         sys.exit("GEMINI_API_KEY is not set in .env. See the README.")
-    cases = [case for case in read_cases(DATASET) if case.split == "dev"]
+    cases = [case for case in read_cases(dataset) if case.split == "dev"]
     old = None
     config = options.system
+    if dataset != DATASET:
+        config += f"-{dataset.stem}"
     if options.smoke:
         cases = [case for case in cases if case.smoke]
         config += "-smoke"
@@ -242,8 +247,8 @@ def main() -> None:
         rescored_from=options.rescore,
         started_at=started_at,
         git_sha=os.environ["GIT_SHA"],
-        dataset=DATASET.name,
-        dataset_sha256=dataset_hash(),
+        dataset=dataset.name,
+        dataset_sha256=dataset_hash(dataset),
         metrics=compute_metrics(results),
         cases=results,
     )

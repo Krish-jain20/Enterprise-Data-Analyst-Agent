@@ -37,9 +37,11 @@ seed: .env ## Load the Olist data and create the synthetic refunds and documents
 EVAL = GIT_SHA=$$(git describe --always --dirty --exclude '*') $(RUN_TOOL) --user "$$(id -u):$$(id -g)" eval
 # Or baseline, better-search, better-search-rerank: make eval SYSTEM=baseline
 SYSTEM = planner
+# Or conversation_v1, the follow-up and multi-part questions
+DATASET = golden_v1
 
-eval: .env ## Run every dev question and save the scores (about 11 minutes, uses your AI key)
-	$(EVAL) run --system $(SYSTEM)
+eval: .env ## Run every dev question and save the scores (about 20 minutes, uses your AI key)
+	$(EVAL) run --system $(SYSTEM) --dataset $(DATASET)
 
 eval-smoke: .env ## Run a small, fast subset of the questions
 	$(EVAL) run --system $(SYSTEM) --smoke

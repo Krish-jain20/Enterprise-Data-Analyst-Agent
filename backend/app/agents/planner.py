@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from app.agents.baseline import ANSWER_PROMPT, PASSAGES, AnswerDraft
 from app.agents.context import PROMPTS, USERS, format_passages, format_result, read_schema
-from app.agents.models import Answer, DocumentPage, QueryRun, Role
+from app.agents.models import Answer, DocumentPage, QueryRun, Role, Turn
 from app.gateway.gateway import Gateway
 from app.retrieval.chunks import Chunk
 from app.retrieval.search import DocumentSearch, SearchOptions
@@ -86,7 +86,8 @@ class PlannedAgent:
         graph.add_edge("answer", END)
         self._graph = graph.compile()
 
-    async def answer(self, question: str, role: Role) -> Answer:
+    async def answer(self, question: str, role: Role, history: list[Turn] | None = None) -> Answer:
+        """Answers each question on its own. It does not use the history."""
         state = State.model_validate(await self._graph.ainvoke(State(question=question, role=role)))
         assert state.draft is not None  # noqa: S101 (the graph always ends in the answer node)
         # Show the last query that worked, or the last one that failed if none did.

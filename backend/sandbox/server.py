@@ -1,7 +1,8 @@
 """Runs small Python programs that a model wrote. This is the only code in the sandbox container.
 
-The container has no network, no secrets and a disk that cannot be written to. See docker-compose.yml.
-The app talks to it through a socket file: it sends {"code", "results"} and gets {"output", "error"}.
+The container has no network, no secrets and a read-only disk. See docker-compose.yml.
+The app talks to it through a socket file: it sends {"code", "results"}
+and gets {"output", "error"}.
 """
 
 import json
