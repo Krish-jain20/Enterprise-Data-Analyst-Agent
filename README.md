@@ -70,5 +70,6 @@ The first run takes a few minutes because it downloads the images. Then open htt
 | PostgreSQL | Orders and refunds |
 | Qdrant | Document search, by meaning and by exact words |
 | Redis | Saves model replies so repeated calls are free |
+| Sandbox | Runs small Python programs that the AI writes, with no internet, no keys and no database |
 
 The project brief is in [docs/SPEC.md](docs/SPEC.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
