@@ -24,7 +24,7 @@ Precision cannot go above 25/125 here, because each question has one expected pa
 | Better search, no rerank (`2026-12-23T000241Z-8dd232b-better-search.json`) | 20 | 19 | 11 | 37/50 | 20/22 | 6.6 / 9.2 | $0.069 |
 | Better search with rerank (`2026-12-23T001108Z-8dd232b-better-search-rerank.json`) | 21 | 18 | 11 | 40/50 | 20/22 | 6.7 / 13.5 | $0.097 |
 
-Citing the expected documents clearly improved. The change in passes is within what chance could explain. Run-to-run variation is not measured yet (milestone 11).
+The expected documents were cited more often (15 to 20 of 22). The change in passes is within what chance could explain. Run-to-run variation is not measured yet (milestone 11).
 
 ## Known problems
 - `no-answer-01` and `no-answer-03` fail although the answer says "the team has not identified a cause". The system labels this "answer" and not "abstain". Clearer rules for abstaining come in milestone 7.

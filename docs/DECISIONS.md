@@ -126,7 +126,7 @@ Record choices and things that did not work. This is interview material.
 ## 2026-12-23, Keep reranking, for now
 - Problem: reranking adds a model call to every question.
 - Choice and why: it puts the expected page first for 24 of 25 questions instead of 17. It adds about 0.9 seconds to search and raises the cost of a full run from $0.069 to $0.097.
-- Measured effect: in the full test, failures went from 19 to 18, which could be chance. So better ranking is proven, but better answers are not.
+- Measured effect: in the full test, failures went from 19 to 18, which could be chance. So ranking improved on the dev questions, but better answers are not shown.
 - What would change our mind: repeated runs (milestone 11) that show no gain in answers.
 
 ## 2026-12-23, Rerank with Gemini, not with a local model
