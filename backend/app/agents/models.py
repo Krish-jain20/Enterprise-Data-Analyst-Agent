@@ -28,7 +28,10 @@ class QueryRun(BaseModel):
     sql: str
     # 1 for the first try, 2 and 3 for repairs of the same query.
     attempt: int
+    # The first rows, as text.
     result: str | None = None
+    # What the model sees when it writes a Python program: a few rows and the total number.
+    sample: str | None = None
     error: str | None = None
 
 

@@ -191,6 +191,21 @@ def test_exact_decimals_are_numbers_in_a_program(seeded: Settings) -> None:  # n
     assert answer.programs[0].output == "5.0 2018-03-01"
 
 
+def test_a_program_gets_every_row_but_the_model_sees_a_sample(
+    seeded: Settings,  # noqa: F811
+) -> None:
+    query = "SELECT n FROM generate_series(1, 1000) AS n ORDER BY n"
+    program = "print(sum(row['n'] for row in results[0]))"
+    gateway = ScriptedGateway([QUERY, CALCULATE], [query], [program])
+
+    answer = ask(seeded, gateway)
+
+    assert answer.programs[0].output == "500500"
+    seen = gateway.messages[2]
+    assert "\n5\n(more rows were cut off)\n(1000 rows in `results`)" in seen
+    assert "\n6\n" not in seen
+
+
 def test_a_broken_program_is_repaired(seeded: Settings) -> None:  # noqa: F811
     gateway = ScriptedGateway([QUERY, CALCULATE], [GOOD], ["print(1 / 0)", DOUBLE])
 

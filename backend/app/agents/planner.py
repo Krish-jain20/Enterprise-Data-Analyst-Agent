@@ -25,6 +25,9 @@ from app.sql.execute import execute_readonly
 # Every search, query and program counts as a step, and so does every retry.
 MAX_STEPS = 8
 MAX_ATTEMPTS = 3
+# Programs get many more rows than fit in a prompt.
+PROGRAM_ROWS = 10_000
+SAMPLE_ROWS = 5
 
 PLAN_PROMPT = PROMPTS / "plan_v2.md"
 SQL_PROMPT = PROMPTS / "sql_v1.md"
@@ -180,7 +183,7 @@ class PlannedAgent:
             "python",
             self._python_prompt,
             f"{_describe_request(state)}\nTask: {state.todo[0].task}\n\n"
-            f"{_describe_evidence(state)}",
+            f"{_describe_evidence(state, for_program=True)}",
             Program,
         )
         code = reply.output.code
@@ -209,9 +212,14 @@ class PlannedAgent:
 
     async def _run(self, sql: str, attempt: int) -> tuple[QueryRun, list[dict[str, Any]]]:
         try:
-            result = await execute_readonly(self._settings, sql)
+            result = await execute_readonly(self._settings, sql, PROGRAM_ROWS)
             rows = [dict(zip(result.columns, row, strict=True)) for row in result.rows]
-            return QueryRun(sql=sql, attempt=attempt, result=format_result(result)), rows
+            # A sample keeps the model from copying numbers into its program.
+            sample = f"{format_result(result, SAMPLE_ROWS)}\n({len(rows)} rows in `results`)"
+            if result.truncated:
+                sample += f"\nThe query found more than {PROGRAM_ROWS} rows. The rest is missing."
+            text = format_result(result)
+            return QueryRun(sql=sql, attempt=attempt, result=text, sample=sample), rows
         except psycopg.Error as error:
             # PostgreSQL gives every refused query a code. No code here means we never reached it.
             if isinstance(error, psycopg.OperationalError) and error.sqlstate is None:
@@ -248,10 +256,12 @@ def _describe_request(state: State) -> str:
     return f"User: {USERS[state.role]}\nQuestion: {state.question}"
 
 
-def _describe_evidence(state: State) -> str:
+def _describe_evidence(state: State, for_program: bool = False) -> str:
     parts = [format_passages(state.passages)] if state.passages else []
     for run in state.queries:
         outcome = f"The query failed: {run.error}" if run.error else run.result
+        if for_program and run.sample:
+            outcome = run.sample
         parts.append(f"Query:\n{run.sql}\n\nQuery result:\n{outcome}")
     for program in state.programs:
         outcome = f"The program failed: {program.error}" if program.error else program.output

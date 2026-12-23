@@ -1,0 +1,305 @@
+{
+ "config": "agent-calculation_v1",
+ "is_dummy": false,
+ "models": [
+  "gemini/gemini-3.5-flash-lite",
+  "gemini/gemini-embedding-001"
+ ],
+ "started_at": "2026-12-23T06:19:02.610022Z",
+ "git_sha": "f7fd66d",
+ "dataset": "calculation_v1.jsonl",
+ "dataset_sha256": "92cec6cfe54d08e45292944ceac278fded620c8e72c6fd0f84f2cfe220b53c98",
+ "rescored_from": null,
+ "metrics": {
+  "verdicts": {
+   "passed": 2,
+   "failed": 1,
+   "not_graded_yet": 0
+  },
+  "correct": {
+   "count": 2,
+   "total": 3,
+   "rate": 0.6667
+  },
+  "correct_95_interval": [
+   0.2077,
+   0.9385
+  ],
+  "verdicts_by_type": {
+   "calculation": {
+    "passed": 2,
+    "failed": 1,
+    "not_graded_yet": 0
+   }
+  },
+  "behaviour": {
+   "count": 2,
+   "total": 3,
+   "rate": 0.6667
+  },
+  "facts": {
+   "count": 2,
+   "total": 3,
+   "rate": 0.6667
+  },
+  "documents": {
+   "count": 0,
+   "total": 0,
+   "rate": null
+  },
+  "sql_execution": {
+   "count": 2,
+   "total": 3,
+   "rate": 0.6667
+  },
+  "abstention_precision": {
+   "count": 0,
+   "total": 1,
+   "rate": 0.0
+  },
+  "abstention_recall": {
+   "count": 0,
+   "total": 0,
+   "rate": null
+  },
+  "clarification_precision": {
+   "count": 0,
+   "total": 0,
+   "rate": null
+  },
+  "clarification_recall": {
+   "count": 0,
+   "total": 0,
+   "rate": null
+  },
+  "errors": {
+   "count": 0,
+   "total": 3,
+   "rate": 0.0
+  },
+  "queries_repaired": {
+   "count": 0,
+   "total": 0,
+   "rate": null
+  },
+  "seconds_p50": 17.955,
+  "seconds_p95": 18.541,
+  "cached_calls": 0,
+  "total_cost_usd": 0.0102592
+ },
+ "cases": [
+  {
+   "case": {
+    "id": "calc-01",
+    "split": "dev",
+    "type": "calculation",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "Fit a straight line to our monthly revenue from January to June 2018. What revenue does it predict for July 2018?",
+    "expected_behaviour": "answer",
+    "expected_answer": "The line predicts BRL 942,340.55 for July 2018. This is a simple trend, not a reliable forecast.",
+    "expected_facts": [
+     942340.55
+    ],
+    "needs_judge": false,
+    "reference_sql": "WITH months AS (\n  SELECT extract(month FROM o.order_purchase_timestamp)::int AS month, sum(i.price) AS revenue\n  FROM order_items i JOIN orders o USING (order_id)\n  WHERE o.order_purchase_timestamp >= '2018-01-01' AND o.order_purchase_timestamp < '2018-07-01'\n    AND o.order_status NOT IN ('canceled', 'unavailable')\n  GROUP BY 1)\nSELECT round((regr_intercept(revenue, month) + 7 * regr_slope(revenue, month))::numeric, 2) FROM months",
+    "expected_rows": [
+     [
+      942340.55
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "abstain",
+    "text": "Not enough evidence to fit a linear regression and predict the July 2018 revenue.",
+    "sql": "SELECT DATE_TRUNC('month', o.order_purchase_timestamp) AS month, SUM(oi.price) AS revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.order_status NOT IN ('canceled', 'unavailable') AND o.order_purchase_timestamp >= '2018-01-01' AND o.order_purchase_timestamp < '2018-07-01' GROUP BY 1 ORDER BY 1",
+    "queries": [
+     {
+      "sql": "SELECT DATE_TRUNC('month', o.order_purchase_timestamp) AS month, SUM(oi.price) AS revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.order_status NOT IN ('canceled', 'unavailable') AND o.order_purchase_timestamp >= '2018-01-01' AND o.order_purchase_timestamp < '2018-07-01' GROUP BY 1 ORDER BY 1",
+      "attempt": 1,
+      "result": "month | revenue\n2018-01-01 00:00:00 | 945456.29\n2018-02-01 00:00:00 | 837895.43\n2018-03-01 00:00:00 | 981051.06\n2018-04-01 00:00:00 | 993592.98\n2018-05-01 00:00:00 | 992871.75\n2018-06-01 00:00:00 | 863265.53",
+      "error": null
+     }
+    ],
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2017-07",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2018-02",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-12",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.00281995,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": false,
+    "facts": false,
+    "documents": null,
+    "sql": false,
+    "verdict": "fail"
+   },
+   "seconds": 17.955
+  },
+  {
+   "case": {
+    "id": "calc-02",
+    "split": "dev",
+    "type": "calculation",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "What is the smallest number of sellers that together made half of our 2018 revenue?",
+    "expected_behaviour": "answer",
+    "expected_answer": "123 sellers.",
+    "expected_facts": [
+     123
+    ],
+    "needs_judge": false,
+    "reference_sql": "WITH sellers AS (\n  SELECT i.seller_id, sum(i.price) AS revenue\n  FROM order_items i JOIN orders o USING (order_id)\n  WHERE o.order_purchase_timestamp >= '2018-01-01' AND o.order_purchase_timestamp < '2019-01-01'\n    AND o.order_status NOT IN ('canceled', 'unavailable')\n  GROUP BY 1),\nranked AS (SELECT sum(revenue) OVER (ORDER BY revenue DESC, seller_id) - revenue AS before_this, sum(revenue) OVER () AS total FROM sellers)\nSELECT count(*) FROM ranked WHERE before_this < total / 2",
+    "expected_rows": [
+     [
+      123
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "The smallest number of sellers that together made half of our 2018 revenue is 123.",
+    "sql": "WITH seller_revenue AS (SELECT oi.seller_id, SUM(oi.price) AS revenue FROM order_items oi JOIN orders o ON oi.order_id = o.order_id WHERE o.order_purchase_timestamp >= '2018-01-01' AND o.order_purchase_timestamp < '2019-01-01' AND o.order_status NOT IN ('canceled', 'unavailable') GROUP BY oi.seller_id), ranked_sellers AS (SELECT seller_id, revenue, SUM(revenue) OVER (ORDER BY revenue DESC, seller_id ASC) AS cumulative_revenue, SUM(revenue) OVER () AS total_revenue FROM seller_revenue) SELECT COUNT(*) AS smallest_number_of_sellers FROM ranked_sellers WHERE cumulative_revenue <= 0.5 * total_revenue OR cumulative_revenue - revenue < 0.5 * total_revenue",
+    "queries": [
+     {
+      "sql": "WITH seller_revenue AS (SELECT oi.seller_id, SUM(oi.price) AS revenue FROM order_items oi JOIN orders o ON oi.order_id = o.order_id WHERE o.order_purchase_timestamp >= '2018-01-01' AND o.order_purchase_timestamp < '2019-01-01' AND o.order_status NOT IN ('canceled', 'unavailable') GROUP BY oi.seller_id), ranked_sellers AS (SELECT seller_id, revenue, SUM(revenue) OVER (ORDER BY revenue DESC, seller_id ASC) AS cumulative_revenue, SUM(revenue) OVER () AS total_revenue FROM seller_revenue) SELECT COUNT(*) AS smallest_number_of_sellers FROM ranked_sellers WHERE cumulative_revenue <= 0.5 * total_revenue OR cumulative_revenue - revenue < 0.5 * total_revenue",
+      "attempt": 1,
+      "result": "smallest_number_of_sellers\n123",
+      "error": null
+     }
+    ],
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-01",
+      "page": 1
+     },
+     {
+      "id": "monthly-review-2017-09",
+      "page": 1
+     },
+     {
+      "id": "incident-2018-05-bahia-depot",
+      "page": 1
+     }
+    ],
+    "cost_usd": 0.00310405,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 18.541
+  },
+  {
+   "case": {
+    "id": "calc-03",
+    "split": "dev",
+    "type": "calculation",
+    "smoke": false,
+    "role": "admin",
+    "history": [],
+    "question": "For watches and gifts, compare the refund rate of items delivered from March to May 2018 with items delivered from June to August 2018. What is the z-score of a two-proportion z-test with a pooled rate?",
+    "expected_behaviour": "answer",
+    "expected_answer": "The z-score is 7.15. The refund rate fell by more than chance explains.",
+    "expected_facts": [
+     7.15
+    ],
+    "needs_judge": false,
+    "reference_sql": "WITH periods AS (\n  SELECT o.order_delivered_customer_date < '2018-06-01' AS before, count(*) AS n, count(r.refund_id) AS k\n  FROM order_items i JOIN orders o USING (order_id) JOIN products p USING (product_id)\n  JOIN category_translation t USING (product_category_name)\n  LEFT JOIN refunds r ON r.order_id = i.order_id AND r.order_item_id = i.order_item_id\n  WHERE t.product_category_name_english = 'watches_gifts' AND o.order_status = 'delivered'\n    AND o.order_delivered_customer_date >= '2018-03-01' AND o.order_delivered_customer_date < '2018-09-01'\n  GROUP BY 1),\nwide AS (SELECT sum(n) FILTER (WHERE before) AS n1, sum(k) FILTER (WHERE before) AS k1,\n  sum(n) FILTER (WHERE NOT before) AS n2, sum(k) FILTER (WHERE NOT before) AS k2 FROM periods)\nSELECT round((k1 / n1 - k2 / n2) / sqrt((k1 + k2) / (n1 + n2) * (1 - (k1 + k2) / (n1 + n2)) * (1 / n1 + 1 / n2)), 2) FROM wide",
+    "expected_rows": [
+     [
+      7.15
+     ]
+    ],
+    "documents": []
+   },
+   "answer": {
+    "behaviour": "answer",
+    "text": "For watches and gifts, the refund rate for items delivered from March to May 2018 is 0.0673 with 101 refunded out of 1500 delivered items, and from June to August 2018 it is 0.0166 with 27 refunded out of 1627 delivered items. The z-score of a two-proportion z-test with a pooled rate is 7.154.",
+    "sql": "WITH period1 AS (SELECT oi.order_id, oi.order_item_id FROM order_items oi JOIN orders o ON oi.order_id = o.order_id JOIN products p ON oi.product_id = p.product_id JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE ct.product_category_name_english = 'watches_gifts' AND o.order_status = 'delivered' AND o.order_delivered_customer_date >= '2018-03-01' AND o.order_delivered_customer_date < '2018-06-01'), period2 AS (SELECT oi.order_id, oi.order_item_id FROM order_items oi JOIN orders o ON oi.order_id = o.order_id JOIN products p ON oi.product_id = p.product_id JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE ct.product_category_name_english = 'watches_gifts' AND o.order_status = 'delivered' AND o.order_delivered_customer_date >= '2018-06-01' AND o.order_delivered_customer_date < '2018-09-01'), counts AS (SELECT (SELECT count(*) FROM period1) AS n1, (SELECT count(DISTINCT r.order_id || '-' || r.order_item_id) FROM period1 p1 JOIN refunds r ON p1.order_id = r.order_id AND p1.order_item_id = r.order_item_id) AS r1, (SELECT count(*) FROM period2) AS n2, (SELECT count(DISTINCT r.order_id || '-' || r.order_item_id) FROM period2 p2 JOIN refunds r ON p2.order_id = r.order_id AND p2.order_item_id = r.order_item_id) AS r2), stats AS (SELECT n1, r1, r1::numeric / n1 AS p1, n2, r2, r2::numeric / n2 AS p2, (r1 + r2)::numeric / (n1 + n2) AS p_pool FROM counts) SELECT n1, r1, p1, n2, r2, p2, (p1 - p2) / sqrt(p_pool * (1 - p_pool) * (1.0 / n1 + 1.0 / n2)) AS z_score FROM stats;",
+    "queries": [
+     {
+      "sql": "WITH period1 AS (SELECT oi.order_id, oi.order_item_id FROM order_items oi JOIN orders o ON oi.order_id = o.order_id JOIN products p ON oi.product_id = p.product_id JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE ct.product_category_name_english = 'watches_gifts' AND o.order_status = 'delivered' AND o.order_delivered_customer_date >= '2018-03-01' AND o.order_delivered_customer_date < '2018-06-01'), period2 AS (SELECT oi.order_id, oi.order_item_id FROM order_items oi JOIN orders o ON oi.order_id = o.order_id JOIN products p ON oi.product_id = p.product_id JOIN category_translation ct ON p.product_category_name = ct.product_category_name WHERE ct.product_category_name_english = 'watches_gifts' AND o.order_status = 'delivered' AND o.order_delivered_customer_date >= '2018-06-01' AND o.order_delivered_customer_date < '2018-09-01'), counts AS (SELECT (SELECT count(*) FROM period1) AS n1, (SELECT count(DISTINCT r.order_id || '-' || r.order_item_id) FROM period1 p1 JOIN refunds r ON p1.order_id = r.order_id AND p1.order_item_id = r.order_item_id) AS r1, (SELECT count(*) FROM period2) AS n2, (SELECT count(DISTINCT r.order_id || '-' || r.order_item_id) FROM period2 p2 JOIN refunds r ON p2.order_id = r.order_id AND p2.order_item_id = r.order_item_id) AS r2), stats AS (SELECT n1, r1, r1::numeric / n1 AS p1, n2, r2, r2::numeric / n2 AS p2, (r1 + r2)::numeric / (n1 + n2) AS p_pool FROM counts) SELECT n1, r1, p1, n2, r2, p2, (p1 - p2) / sqrt(p_pool * (1 - p_pool) * (1.0 / n1 + 1.0 / n2)) AS z_score FROM stats;",
+      "attempt": 1,
+      "result": "n1 | r1 | p1 | n2 | r2 | p2 | z_score\n1500 | 101 | 0.06733333333333333333 | 1627 | 27 | 0.01659496004917025200 | 7.153962645889194504680710719278770458958136592610251586104215",
+      "error": null
+     }
+    ],
+    "citations": [],
+    "retrieved": [
+     {
+      "id": "metric-glossary-v2",
+      "page": 1
+     },
+     {
+      "id": "seller-agreement-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-06",
+      "page": 2
+     },
+     {
+      "id": "metric-glossary-v2",
+      "page": 2
+     },
+     {
+      "id": "monthly-review-2018-03",
+      "page": 2
+     }
+    ],
+    "cost_usd": 0.0043352,
+    "cached_calls": 0
+   },
+   "error": null,
+   "grade": {
+    "behaviour": true,
+    "facts": true,
+    "documents": null,
+    "sql": true,
+    "verdict": "pass"
+   },
+   "seconds": 10.947
+  }
+ ]
+}
